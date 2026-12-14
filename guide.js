@@ -12,6 +12,15 @@ one("#theme").onclick = () => {
   try { localStorage.setItem("theseus-theme", now ? "dark" : "light"); } catch (_) {}
 };
 one("#print").onclick = () => window.print();
+let closedForPrint = [];
+window.addEventListener("beforeprint", () => {
+  closedForPrint = all("details:not([open])");
+  closedForPrint.forEach(el => { el.open = true; });
+  all("figure img").forEach(img => { img.loading = "eager"; });
+});
+window.addEventListener("afterprint", () => {
+  closedForPrint.forEach(el => { el.open = false; });
+});
 
 const menu = one("#menu");
 const side = one("#side");
@@ -23,22 +32,27 @@ menu.onclick = () => showMenu(!side.classList.contains("open"));
 document.addEventListener("click", event => {
   if (event.target.closest("nav a") || !event.target.closest("#side, #menu")) showMenu(false);
 });
-const chapters = all("main section");
 const links = all("nav a");
+const targets = links.map(link => document.getElementById(link.hash.slice(1)));
 let active, pending;
 function locate() {
   pending = false;
   const last = window.scrollY + window.innerHeight >= root.scrollHeight - 5;
-  const index = last ? chapters.length : chapters.filter(section => section.getBoundingClientRect().top < 120).length;
+  let index = last ? links.length - 1 : 0;
+  while (index + 1 < targets.length && targets[index + 1].getBoundingClientRect().top < 120) index++;
   if (active === links[index]) return;
   if (active) active.removeAttribute("aria-current");
   active = links[index];
   active.setAttribute("aria-current", "location");
+  if (active.offsetTop < side.scrollTop || active.offsetTop + active.offsetHeight > side.scrollTop + side.clientHeight) {
+    side.scrollTop = active.offsetTop - side.clientHeight / 2;
+  }
 }
 window.addEventListener("scroll", () => {
   if (!pending) { pending = true; requestAnimationFrame(locate); }
 }, {passive: true});
 window.addEventListener("resize", locate);
+document.addEventListener("toggle", locate, true);
 locate();
 
 all(".copy").forEach(button => {
@@ -92,14 +106,32 @@ all("dialog").forEach(dialog => {
 });
 
 // Search only this page. Each result points to its matching paragraph or row.
-const entries = all("section h2,section h3,section p,section li,section tbody tr,section pre").map((el, i) => {
+const entries = all("section h2,section h3,section summary,section p,section li,section tbody tr,section pre").map((el, i) => {
   const section = el.closest("section");
-  const title = section.querySelector("h2").lastChild.textContent;
-  if (!el.id) el.id = el.tagName === "H2" ? "" : section.id + "-item-" + i;
+  const topic = el.closest("#start details, .step") || section;
+  const title = topic.querySelector("h2,h3,summary").lastChild.textContent;
+  const heading = el.tagName === "H2" || (el.parentElement === topic && el.matches("h3,summary"));
+  if (!el.id && !heading) el.id = section.id + "-item-" + i;
   const label = el.tagName === "TR" ? Array.from(el.cells, c => c.textContent).join(" · ") : el.textContent;
   const text = label.replace(/\s+/g, " ").trim();
-  return {id: el.id || section.id, text, title, heading: el.tagName === "H2", key: text.toLowerCase()};
+  return {id: el.id || topic.id, text, title, heading, key: text.toLowerCase()};
 });
+// Open the matching instructions for links from the sidebar, search or another site.
+function reveal() {
+  const target = document.getElementById(location.hash.slice(1));
+  if (!target) return;
+  const content = target.matches("main section:not(#start)") ? target.querySelector("details") : target;
+  for (let el = content; el; el = el.parentElement) {
+    if (el.tagName === "DETAILS") el.open = true;
+  }
+  target.scrollIntoView({block: "start"});
+}
+window.addEventListener("hashchange", reveal);
+document.addEventListener("click", event => {
+  const link = event.target.closest('a[href^="#"]');
+  if (link && link.hash === location.hash && !event.ctrlKey && !event.metaKey) reveal();
+});
+reveal();
 function results() {
   matches.replaceChildren();
   const query = input.value.trim().toLowerCase();
