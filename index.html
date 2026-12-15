@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <meta name="description" content="Theseus 시작 가이드. AI 없이 실제 TB를 정적으로 파싱해 SQLite에 저장하고 class와 task, TESTCASE 후보를 확인합니다. VNC 글꼴과 비정상 종료 대응도 안내합니다.">
-  <title>Theseus 시작 가이드 · TB 파싱과 문제 해결</title>
-  <link rel="stylesheet" href="./guide.css?v=e51eeb859f">
-  <script defer src="./guide.js?v=53361150f6"></script>
+  <title>Theseus 사용법 · GUI에서 TB 수집과 검사 확인</title>
+  <link rel="stylesheet" href="./guide.css?v=b3c0d103bb">
+  <script defer src="./guide.js?v=81803f4576"></script>
 </head>
 <body id="top">
 <a class="skip" href="#start">본문으로 이동</a>
@@ -30,20 +30,24 @@
   <aside id="side">
     <nav aria-label="목차">
       <a class="home" href="#top">시작 가이드</a>
-      <p>시작하기</p>
-<a href="#install">설치 확인하기</a>
-<a href="#terminal">실제 TB로 DB 만들기</a>
-<a href="#inspect">DB에 저장된 내용 확인하기</a>
-<a href="#discover">TESTCASE 목록 없이 후보 찾기</a>
-<a href="#analyze">TESTCASE 한 줄 분석하기</a>
-<a href="#collect">GUI에서 직접 수집하기</a>
-<a href="#filelist">특정 빌드만 대조하기 (filelist)</a>
-<a href="#database">기존 DB 사본 열기</a>
+      <p>GUI로 시작하기</p>
+<a href="#launch"><span>1</span>GUI 실행과 DB 선택</a>
+<a href="#terminal"><span>2</span>TB 폴더 수집</a>
+<a href="#inspect"><span>3</span>수집 결과 읽기</a>
+<a href="#analyze"><span>4</span>TESTCASE 하나를 원본과 대조하기</a>
+<p>설치와 추가 옵션</p>
+<a href="#install">설치와 작업 폴더</a>
+<a href="#collect">폴더 찾기와 수집 진행 상태</a>
 <a href="#more">여러 건 읽기와 변경분 반영</a>
+<a href="#database">기존 DB 사본 열기</a>
+<a href="#filelist">특정 빌드만 대조하기 (filelist)</a>
+<p>터미널 명령</p>
+<a href="#cli">터미널에서 수집하고 DB 조회하기</a>
+<a href="#discover">TESTCASE 목록 없이 후보 찾기</a>
 <p>문제 해결</p>
+<a href="#unlinked">파일이나 테스트가 안 보여요</a>
 <a href="#crash">조작 중에 갑자기 꺼져요</a>
 <a href="#fonts">글씨가 작거나 흐려요</a>
-<a href="#unlinked">파일이나 테스트가 안 보여요</a>
 <a href="#checker">판정 근거를 찾지 못했습니다</a>
 <p>기능별 사용법</p>
 <a href="#workspace"><span>02</span>화면과 조작</a>
@@ -61,98 +65,109 @@
   <main>
     <div class="hero">
       <div>
-        <span class="eyebrow">PHASE 4 &nbsp; / &nbsp; 시작 가이드</span>
-        <h1>실제 TB로<br>DB 만들기</h1>
-        <p><strong>TB 상위 폴더 하나로 시작하세요.</strong> 하위 폴더의 <code>.sv</code>, <code>.svh</code>, <code>.v</code>, <code>.vh</code> 파일을 재귀적으로 찾아 SQLite DB에 저장합니다.</p>
-<p>여러 블록과 공통 Sequence를 한 번에 검색할 수 있습니다. filelist, 재컴파일, AI 연결은 필요 없습니다.
+        <span class="eyebrow">HPC &nbsp; / &nbsp; VNC</span>
+        <h1>TB 수집부터<br>검사 확인까지</h1>
+        <p>TB 폴더 하나로 시작하세요. DB에 저장된 파일을 확인하고, 평소 돌리던 TESTCASE의 검사 조건을 원본 SV와 대조합니다.
 </p>
         <div class="routes">
-          <a class="primary" href="#terminal">TB 폴더로 시작하기 <span aria-hidden="true">→</span></a>
-          <a href="#install">설치 확인</a>
+          <a class="primary" href="#launch">시작하기 <span aria-hidden="true">→</span></a>
+          <button type="button" id="quick-copy" aria-live="polite" hidden>실행 명령 복사</button>
+          <a href="#install">설치</a>
         </div>
       </div>
       <div class="preview">
         <a class="zoom" href="intake.png" aria-label="수집 화면 크게 보기"><img width="1280" height="800" src="intake.png" alt="폴더 전체와 컴파일 목록 중 하나를 선택하고 경로를 확인하는 화면"></a>
-        <div><span>GUI 화면</span><button aria-pressed="true" data-image="intake.png">TB 수집</button><button aria-pressed="false" data-image="testcase.png">한 줄 분석</button></div>
+        <div><button aria-pressed="true" data-image="intake.png">TB 수집</button><button aria-pressed="false" data-image="collected.png">수집 결과</button><button aria-pressed="false" data-image="testcase.png">한 줄 분석</button></div>
       </div>
     </div>
     <div class="shortcuts">
-      <a href="#inspect">DB 내용 확인 <span>↗</span></a>
-      <a href="#collect">GUI로 수집하기 <span>↗</span></a>
-      <a href="#crash">갑자기 꺼져요 <span>↗</span></a>
-      <a href="#fonts">글씨가 흐려요 <span>↗</span></a>
+      <a href="#terminal">폴더 수집 <span>↗</span></a>
+      <a href="#inspect">수집 결과 읽기 <span>↗</span></a>
+      <a href="#analyze">TESTCASE 분석 <span>↗</span></a>
+      <a href="#problems">문제 해결 <span>↗</span></a>
     </div>
-    <section id="start"><h2><span>01</span>설치와 시작</h2>
-<div class="step" id="install"><h3><span>1</span>설치 확인하기</h3>
-<p>GitHub의 <strong>Code → Download ZIP</strong>으로 받은 <code>Theseus-main.zip</code>을 사내 절차에 따라 HPC에 옮깁니다. HPC 터미널에서 Bash로 실행하세요. 아래는 ZIP을 홈에 둔 예입니다. 예전 설치와 섞이지 않게 새 폴더를 사용하세요.</p>
-<div class="snippet"><div><span>터미널</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>unzip "$HOME/Theseus-main.zip" -d "$HOME/theseus-x11"
-cd "$HOME/theseus-x11/Theseus-main"</code></pre></div>
-<p>이미 압축을 풀었다면 <code>theseus</code>와 <code>examples</code>가 보이는 폴더에서 여기부터 실행합니다. 별도 전달용 ZIP은 최상위 폴더 이름이 <code>Theseus</code>일 수 있습니다.</p>
-<div class="snippet"><div><span>터미널</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>python -B -m theseus --version
-python -B -m theseus collect-tb --help</code></pre></div>
-<p><strong>확인할 것</strong>  버전은 <code>0.49.0rc3</code>입니다. 이전 rc3와 번호가 같으므로 도움말에 <code>--folder</code>가 있는지 확인하세요. 없으면 폴더 수집이 포함된 ZIP을 별도 폴더에 풀어 사용하세요. Python 3.7.6 이상이면 기본 정적 파싱을 할 수 있습니다. GUI를 열 때는 Tk가 필요합니다.</p>
+    <section id="start"><h2><span>01</span>GUI에서 시작하기</h2>
+<div class="step" id="launch"><h3><span>1</span>GUI 실행과 DB 선택</h3>
+<p>HPC의 VNC 터미널에서 실행하세요. <code>$WorkSpace</code>는 프로젝트 루트입니다.</p>
+<div class="snippet"><div><span>터미널</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>cd "${WorkSpace:?}/Automation/Theseus-main" &amp;&amp;
+python -B -m theseus desktop --safe-display</code></pre></div>
+<ul><li><strong>처음이라면</strong> 새 DB 이름에 원하는 이름을 입력하고 <strong>새 DB 만들기</strong>를 누르세요. <code>chip_top</code>을 입력하면 설치 폴더 아래 <code>work/db/chip_top.sqlite</code>가 생깁니다.</li><li><strong>이미 수집했다면</strong> <strong>기존 DB 열기</strong>에서 해당 파일을 선택하세요. TB가 바뀌었다면 오른쪽 위 <strong>TB 수집 → 저장한 입력</strong>에서 폴더를 선택하고 <strong>변경분 반영</strong>을 누르세요. 변경이 없으면 바로 TESTCASE를 분석해도 됩니다.</li></ul>
+<figure><a class="zoom" href="database.png" aria-label="DB 선택 크게 보기"><img loading="lazy" src="database.png" width="544" height="285" alt="새 DB를 만들거나 이전 작업을 열 때 사용하는 첫 화면"></a><figcaption>새 DB를 만들거나 이전 작업을 열 때 사용하는 첫 화면 · 클릭해서 확대</figcaption></figure>
 </div>
-<div class="step" id="terminal"><h3><span>2</span>실제 TB로 DB 만들기</h3>
-<p><strong>TB 상위 폴더를 알면 여기부터 시작하세요.</strong> VNC 안의 터미널에서 Theseus 설치 폴더로 이동해 실행합니다. 창이 자주 꺼졌다면 끝에 <code>--safe-display --diagnose</code>를 붙이세요.</p>
-<div class="snippet"><div><span>터미널</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>python -B -m theseus desktop --tb-config tb-input.json</code></pre></div>
-<ol><li><strong>폴더 전체 → 폴더 찾기</strong>에서 TB가 모여 있는 폴더를 고릅니다. <strong>TB 폴더</strong> 칸에 <code>$WorkSpace/Verification/</code>처럼 직접 입력해도 됩니다. 변수 이름은 대소문자를 구분합니다.</li><li><strong>현재 DB</strong>가 원본 TB 밖인지 확인하고 <strong>경로 확인</strong>을 누릅니다. 하위 폴더까지 찾은 <code>.sv</code>, <code>.svh</code>, <code>.v</code>, <code>.vh</code> 개수와 경로가 최대 5개까지 보입니다. 여기서는 소스 본문을 읽거나 수집 결과를 저장하지 않습니다.</li><li>설정을 보관하려면 <strong>설정 저장</strong>으로 원본 밖에 JSON을 저장하세요. <strong>수집 시작</strong>을 누릅니다. 결과에 class와 task가 보이면 알고 있는 TESTCASE와 공통 Sequence가 예상한 폴더에 있는지 보세요.</li></ol>
-<p><strong>터미널만 쓴다면</strong> 설치 폴더에서 아래 명령을 사용합니다. <code>$WorkSpace</code>가 설정되어 있어야 합니다. 첫 명령으로 경로를 확인한 뒤 두 번째 명령으로 수집하세요. 저장 위치를 바꾸려면 두 명령 모두 끝에 <code>--db &quot;원하는 DB 경로&quot;</code>를 붙입니다.</p>
-<div class="snippet"><div><span>터미널</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>python -B -m theseus collect-tb --folder "$WorkSpace/Verification" --preview
-python -B -m theseus collect-tb --folder "$WorkSpace/Verification"</code></pre></div>
-<p>두 방법 모두 기본 DB는 <code>~/theseus-work/first-tb.sqlite</code>이고 수집 이름은 <code>my_tb</code>입니다. GUI에서 다른 수집 이름이나 인코딩을 지정했다면 <strong>설정 저장</strong>으로 만든 JSON을 <code>collect-tb</code> 뒤에 넣으세요. 폴더 설정은 <code>mode</code>가 <code>folder</code>이고 <code>workdir</code>에 TB 폴더를 저장합니다. <code>filelist</code>는 비워 둡니다.</p>
-<p><strong>수집 결과를 볼 때</strong> 블록별 디렉터리와 공통 Sequence가 포함됐는지 확인하세요. 폴더 안의 RTL이나 백업도 확장자가 같으면 함께 읽습니다. 심볼릭 링크는 건너뜁니다. 소스가 바뀌면 <strong>저장한 입력 → 변경분 반영</strong>을 눌러 추가·수정·삭제를 반영하세요.</p>
-<a class="next" href="#inspect">DB에 저장된 내용 확인하기 →</a>
+<div class="step" id="terminal"><h3><span>2</span>TB 폴더 수집</h3>
+<ol><li><strong>현재 DB</strong>의 파일 이름을 확인하고 <strong>폴더 전체</strong>를 선택하세요.</li><li><strong>TB 폴더</strong>에 <code>$WorkSpace/Verification</code>을 입력하거나 <strong>폴더 찾기</strong>로 상위 폴더를 고르세요. <strong>수집 이름</strong>은 DB 안에서 입력을 구분하는 이름입니다. 처음에는 <code>my_tb</code> 그대로 두세요.</li><li>왼쪽 아래 <strong>경로 확인</strong>을 누르세요. 예상한 폴더와 파일 수가 보이면 <strong>수집 시작</strong>을 누르세요. 하위 폴더까지 읽습니다. filelist나 별도 설정 저장은 필요 없습니다.</li></ol>
+<figure><a class="zoom" href="intake.png" aria-label="TB 폴더 수집 크게 보기"><img loading="lazy" src="intake.png" width="1120" height="820" alt="현재 DB와 TB 폴더를 확인한 뒤 왼쪽 아래에서 수집을 시작합니다"></a><figcaption>현재 DB와 TB 폴더를 확인한 뒤 왼쪽 아래에서 수집을 시작합니다 · 클릭해서 확대</figcaption></figure>
+<p>하단에서 <strong>완료 수 / 전체 수</strong>와 현재 파일을 보세요. 정적 분석이 끝나면 DB 색인과 관계 분석이 이어집니다. 같은 파일에 오래 머물면 <strong>성능 상세</strong>에서 시간이 많이 걸린 단계와 파일을 확인하세요.</p>
 </div>
-<div class="step" id="inspect"><h3><span>3</span>DB에 저장된 내용 확인하기</h3>
-<p><strong>먼저 DB를 다시 읽습니다.</strong> 아래는 동봉한 GUI 설정 또는 <code>--folder</code> 기본값입니다. DB나 수집 이름을 바꿨다면 두 변수에 실제 값을 넣으세요. 기존 DB에서 수집 이름을 모르면 <code>--test &quot;$SUBJECT&quot;</code>를 빼세요.</p>
-<div class="snippet"><div><span>터미널</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>WORK_DB="$HOME/theseus-work/first-tb.sqlite"
-SUBJECT="my_tb"
-python -B -m theseus intakes --db "$WORK_DB" --test "$SUBJECT"</code></pre></div>
-<table><thead><tr><th scope="col">출력 항목</th><th scope="col">확인할 것</th></tr></thead><tbody>
-<tr><th scope="row"><code>intake_digest</code></th><td data-label="확인할 것">수집본 고유값입니다. 같은 빌드를 여러 번 수집했다면 방금 <code>collect-tb</code>가 출력한 값이나 GUI 결과의 <strong>수집본</strong>과 일치하는 값을 복사하세요.</td></tr>
-<tr><th scope="row"><code>file_count</code></th><td data-label="확인할 것">실제로 읽은 파일 수입니다. 0보다 크고 필요한 파일이 포함됐는지 확인합니다.</td></tr>
-<tr><th scope="row"><code>entity_count</code></th><td data-label="확인할 것">소스에서 찾은 선언·호출 등 정적 분석 항목 수입니다.</td></tr>
-<tr><th scope="row"><code>unknown_count</code></th><td data-label="확인할 것">해석을 마치지 못한 항목 수입니다. <code>collect-tb</code> 출력의 <code>parse_status</code>와 <code>issues</code>도 확인합니다. <code>partial</code>이면 빠진 입력부터 점검하세요.</td></tr></tbody></table>
-<p><strong>class와 task를 조회합니다.</strong> 첫 줄에 복사한 <code>intake_digest</code>를 넣으세요. 같은 DB에 다른 빌드가 있어도 선택한 수집본에서 각각 최대 5개만 읽습니다.</p>
-<div class="snippet"><div><span>터미널</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>INTAKE="여기에_intake_digest_값"
-python -B -m theseus entities "$INTAKE" --db "$WORK_DB" --kind class --limit 5
-python -B -m theseus entities "$INTAKE" --db "$WORK_DB" --kind task --limit 5</code></pre></div>
-<p>선언 이름과 원본 경로가 아는 TB와 일치하는지 보세요. 특정 클래스만 찾으려면 <code>python -B -m theseus tb-find &quot;실제클래스명&quot; --db &quot;$WORK_DB&quot;</code>를 사용합니다. 이 검색은 DB 전체를 대상으로 하므로 결과의 <code>intake_digest</code>도 대조하세요.</p>
-<p><strong>여기까지가 DB 생성과 확인입니다.</strong> 파일 목록과 소스에서 읽을 수 있는 선언, 호출, 전처리 조건을 정적으로 기록합니다. DB와 보고서에는 사내 코드와 경로가 들어갈 수 있으므로 사내에 보관하세요.</p>
-<div class="next"><a href="#discover">등록 목록 없이 후보 찾기 →</a><a href="#analyze">실제 TESTCASE 연결하기 →</a></div>
+<div class="step" id="inspect"><h3><span>3</span>수집 결과 읽기</h3>
+<p><strong>DB 저장 완료</strong>가 보이면 아래 세 곳을 확인하세요.</p>
+<table><thead><tr><th scope="col">위치</th><th scope="col">먼저 볼 것</th><th scope="col">이상하면</th></tr></thead><tbody>
+<tr><th scope="row">결과 첫 줄</th><td data-label="먼저 볼 것"><strong>파일</strong> 수가 예상 범위인지, <strong>분석 항목</strong>이 있는지 봅니다. 분석 항목에는 선언과 호출이 포함됩니다.</td><td data-label="이상하면">파일이 적으면 TB 상위 폴더를 확인하세요. 심볼릭 링크는 건너뛰므로 실제 폴더를 선택하세요.</td></tr>
+<tr><th scope="row">결과 본문</th><td data-label="먼저 볼 것"><strong>DB에서 찾은 선언</strong>에서 아는 class나 task와 소스 경로를 대조하세요. 종류별로 최대 3개만 표시합니다.</td><td data-label="이상하면">원하는 이름이 없으면 아래의 한 줄 분석으로 해당 테스트를 직접 열어 보세요.</td></tr>
+<tr><th scope="row">하단과 오류 목록</th><td data-label="먼저 볼 것"><strong>읽기 오류</strong>는 파일을 읽지 못한 수입니다. <strong>미해석</strong>은 분석 중 해석하지 못한 항목 수입니다.</td><td data-label="이상하면">읽기 오류는 경로·권한·인코딩을, 미해석은 표시된 파일과 해당 검사에 미치는 영향을 확인하세요.</td></tr></tbody></table>
+<figure><a class="zoom" href="collected.png" aria-label="수집 결과 크게 보기"><img loading="lazy" src="collected.png" width="1440" height="920" alt="합성 TB의 수집 완료 화면. 가운데에서 선언과 파일 경로를 확인하고 오른쪽 아래에서 TESTCASE 분석으로 이동합니다"></a><figcaption>합성 TB의 수집 완료 화면. 가운데에서 선언과 파일 경로를 확인하고 오른쪽 아래에서 TESTCASE 분석으로 이동합니다 · 클릭해서 확대</figcaption></figure>
+<p><strong>왼쪽 테스트 목록이 비어 있어도 다시 수집할 필요는 없습니다.</strong> 폴더 수집은 소스와 선언을 DB에 넣습니다. 실행할 테스트와 옵션은 다음 단계에서 연결합니다.</p>
+<div class="next"><a href="#analyze">테스트 한 줄 분석 →</a><a href="#discover">등록 목록이 없다면 →</a></div>
 </div>
-<h3 class="group">다음에 할 일</h3>
-<details id="discover"><summary>TESTCASE 목록 없이 후보 찾기</summary>
-<p>앞에서 확인한 <code>INTAKE</code>와 <code>WORK_DB</code>를 사용합니다. 원본을 다시 수집할 필요가 없습니다. 큰 TB에서는 후보별 분석에 시간이 걸릴 수 있습니다.</p>
-<div class="snippet"><div><span>터미널</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>python -B -m theseus index-testcases "$INTAKE" --db "$WORK_DB"
-python -B -m theseus testcases --db "$WORK_DB"</code></pre></div>
-<p><code>basis=source_candidates</code>는 <code>uvm_test</code> 상속이나 <code>run_phase</code> 선언 등을 근거로 찾은 후보입니다. <code>cases</code>는 후보 수, <code>indexed</code>는 분석이 연결된 수, <code>unresolved</code>는 미해결 수입니다. 실제 회귀에 등록됐는지와 실행 옵션은 등록 목록으로 확인하세요.</p>
-<p>결과의 <code>catalog</code> 값을 아래에 넣으면 후보별 이름과 연결 사유를 볼 수 있습니다. <code>less</code>에서 <code>/test_id</code>로 검색하고 <code>q</code>로 나옵니다.</p>
-<div class="snippet"><div><span>터미널</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>CATALOG="여기에_catalog_값"
-python -B -m theseus testcases "$CATALOG" --db "$WORK_DB" | less</code></pre></div>
-<p>관심 있는 후보의 <code>test_id</code>를 복사합니다. 분석이 연결된 후보는 실행 구조와 검증 의도도 터미널에서 읽을 수 있습니다.</p>
-<div class="snippet"><div><span>터미널</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>TEST_ID="여기에_test_id_값"
-python -B -m theseus testcases "$CATALOG" --db "$WORK_DB" --id "$TEST_ID" --view flow | less
-python -B -m theseus testcases "$CATALOG" --db "$WORK_DB" --id "$TEST_ID" --view intent | less</code></pre></div>
+<div class="step" id="analyze"><h3><span>4</span>TESTCASE 하나를 원본과 대조하기</h3>
+<ol><li>수집 화면 오른쪽 아래 <strong>TESTCASE 한 줄 분석</strong>을 누르세요. 작업공간에서는 <strong>Theseus → TESTCASE 한 줄 분석</strong>으로 엽니다.</li><li>실제 회귀 등록 목록에서 잘 아는 테스트 한 줄을 <strong>등록명과 옵션까지 그대로</strong> 붙여 넣고 <strong>입력한 테스트 분석</strong>을 누르세요.</li><li>왼쪽에서 분석한 행을 두 번 누르세요. 여러 수집본이 나오면 폴더와 빌드를 확인한 뒤 <strong>수집본 → 이 행에 적용</strong>을 누르세요.</li><li><strong>시나리오</strong>에서 검사 하나를 선택하세요. <strong>의도</strong>에서 무엇을 언제 검사하는지 읽고 <strong>원본</strong>에서 같은 분기와 회차에 같은 관측 대상과 기대값이 있는지 확인하세요.</li></ol>
+<figure><a class="zoom" href="testcase.png" aria-label="TESTCASE 입력 크게 보기"><img loading="lazy" src="testcase.png" width="1440" height="940" alt="실제 등록 한 줄을 붙여 넣는 위치와 분석 버튼"></a><figcaption>실제 등록 한 줄을 붙여 넣는 위치와 분석 버튼 · 클릭해서 확대</figcaption></figure>
+<p><strong>처음에는 검사 한 개만 끝까지 따라가세요.</strong> 원본에서 대기 후 비교하는 값이 시나리오에서도 같은 조건을 거쳐 같은 값과 비교되는지 보세요. 실행 PASS와 FAIL은 오너의 Simulation 결과를 가져온 뒤 확인합니다.</p>
+<p><strong>추가 도움말</strong>은 아래에서 필요한 항목만 골라 보세요.</p>
+<div class="next"><a href="#intent">검사 조건 대조 →</a><a href="#unlinked">연결이 안 될 때 →</a><a href="#checker">검사가 안 보일 때 →</a></div>
+</div>
+<h3 class="group">설치와 추가 옵션</h3>
+<details id="install"><summary>설치와 작업 폴더</summary>
+<p>GitHub의 <strong>Code → Download ZIP</strong>으로 받은 <code>Theseus-main.zip</code>을 사내 절차에 따라 HPC에 옮깁니다. HPC 터미널에서 Bash로 실행하세요. ZIP을 아래 Automation 폴더에 둔 예입니다. 기존 설치를 교체할 때는 work 폴더를 보존하세요.</p>
+<div class="snippet"><div><span>터미널</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>cd "${WorkSpace:?}/Automation"
+unzip Theseus-main.zip
+cd Theseus-main</code></pre></div>
+<p>기본 위치는 <code>$WorkSpace/Automation/Theseus-main/work</code>입니다. DB는 <code>db/</code>, 화면 설정과 최근 경로는 <code>config/</code>, 임시 파일은 <code>tmp/</code>에 둡니다. JSON의 <code>@workspace/</code>는 이 work 폴더를 뜻합니다. WorkSpace 변수가 없으면 실행 폴더의 work를 사용합니다. HPC에서 홈 아래 경로는 작업공간이나 DB로 쓸 수 없습니다. 기존 홈 DB는 자동 이동하지 않습니다.</p>
 </details>
-<details id="analyze"><summary>TESTCASE 한 줄 분석하기</summary>
-<p><strong>실제 회귀 등록 한 줄을 알고 있을 때</strong> 사용합니다. 같은 Bash 터미널에서 첫 줄에 등록명과 옵션을 그대로 넣으세요. 원래 없던 옵션을 추가하지 마세요.</p>
-<div class="snippet"><div><span>터미널</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>TESTCASE='여기에 실제 TESTCASE 등록 한 줄과 옵션'
-python -B -m theseus extract-flows --db "$WORK_DB" --testcase "$TESTCASE"</code></pre></div>
-<p><code>rows=1</code>, <code>linked=1</code>, <code>unresolved=0</code>이면 한 행이 연결된 상태입니다. 여러 빌드가 섞였으면 위 명령에 <code>--intake &quot;$INTAKE&quot;</code>를 추가해 지정한 수집본에서 확인할 수 있습니다. GUI에서 자동 연결 후보를 정하려면 해당 행의 <strong>수집본 → 이 행에 적용</strong>을 사용합니다.</p>
-<p><strong>화면으로 확인하려면</strong> VNC에서 같은 DB를 엽니다. 새 터미널이라면 <code>WORK_DB</code>를 앞에서 사용한 경로로 다시 지정하세요.</p>
-<div class="snippet"><div><span>터미널</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>python -B -m theseus desktop --db "$WORK_DB"</code></pre></div>
-<ol><li>왼쪽에서 분석한 행을 두 번 누릅니다. 아직 분석한 행이 없다면 <strong>Theseus → TESTCASE 한 줄 분석</strong>에 실제 등록 원문을 붙여 넣고 Enter 또는 <strong>입력한 테스트 분석</strong>을 누릅니다.</li><li><strong>시나리오</strong>에서 검사 동작을 선택하고 <strong>의도 → 원본</strong>을 엽니다. 진입 task, 분기, 검사 시점, 관측 대상, 기대값을 원본 SV와 대조합니다. 실제 판정은 DV 오너가 제공한 결과에서 확인합니다.</li></ol>
-<figure><a class="zoom" href="testcase.png" aria-label="TESTCASE 입력 크게 보기"><img loading="lazy" src="testcase.png" width="1080" height="512" alt="TESTCASE 입력란과 분석 버튼 위치. 화면의 이름과 옵션은 설명용입니다"></a><figcaption>TESTCASE 입력란과 분석 버튼 위치. 화면의 이름과 옵션은 설명용입니다 · 클릭해서 확대</figcaption></figure>
-<div class="next"><a href="#intent">원본과 대조하기 →</a><a href="#unlinked">연결이 안 될 때 →</a><a href="#checker">검사가 안 보일 때 →</a></div>
+<details id="collect"><summary>폴더 찾기와 수집 진행 상태</summary>
+<p><strong>폴더 찾기</strong>에서 위쪽 경로에 <code>$WorkSpace/Verification/</code>을 붙여 넣고 Enter를 누르세요. 하위 폴더를 두 번 누르면 들어갑니다. 한 번 선택하고 <strong>폴더 선택</strong>을 누르면 해당 폴더를 사용합니다. 선택한 하위 폴더가 없으면 현재 폴더를 사용합니다. 아래 <strong>선택</strong> 경로를 보세요.</p>
+<figure><a class="zoom" href="picker.png" aria-label="파일 탐색기 크게 보기"><img loading="lazy" src="picker.png" width="960" height="640" alt="Theseus 전용 탐색기. 밝은 보라색은 폴더, 흰색은 파일입니다"></a><figcaption>Theseus 전용 탐색기. 밝은 보라색은 폴더, 흰색은 파일입니다 · 클릭해서 확대</figcaption></figure>
+<ul><li>Ctrl+L로 경로를, Ctrl+F로 이름 검색을 선택합니다. <strong>상위</strong>는 한 단계 위로, <strong>뒤로</strong>와 <strong>앞으로</strong>는 방문한 순서대로 이동합니다.</li><li>자주 쓰는 폴더에서 <strong>고정</strong>을 누릅니다. 왼쪽에 고정한 폴더와 최근 선택한 폴더가 표시됩니다. 검색은 현재 폴더 안에서만 수행합니다. 한 페이지에 최대 150개가 보입니다.</li></ul>
+<p><strong>수집 중 화면 읽기</strong></p>
+<figure><a class="zoom" href="progress.png" aria-label="수집 진행 크게 보기"><img loading="lazy" src="progress.png" width="1120" height="820" alt="파일 수와 현재 단계, 처리 속도와 중지 위치. 표시 시험을 위해 속도를 늦춘 합성 입력입니다"></a><figcaption>파일 수와 현재 단계, 처리 속도와 중지 위치. 표시 시험을 위해 속도를 늦춘 합성 입력입니다 · 클릭해서 확대</figcaption></figure>
+<table><thead><tr><th scope="col">표시</th><th scope="col">읽는 법</th></tr></thead><tbody>
+<tr><th scope="row">폴더 탐색</th><td data-label="읽는 법">발견한 소스 수입니다. 전체 개수를 알기 전에는 퍼센트를 표시하지 않습니다.</td></tr>
+<tr><th scope="row">정적 분석</th><td data-label="읽는 법">현재 단계의 완료 수 / 대상 수, 퍼센트, 경과 시간, 초당 처리량입니다. DB 색인이나 관계 분석으로 넘어가면 그 단계의 수치로 바뀝니다.</td></tr>
+<tr><th scope="row">새 분석 · 재사용 · 읽기 오류</th><td data-label="읽는 법">앞의 두 수는 파싱하거나 캐시에서 꺼낸 파일입니다. 읽기 오류가 있으면 경로, 권한, 인코딩을 살펴보세요.</td></tr>
+<tr><th scope="row">최근 진행 후 경과 시간</th><td data-label="읽는 법">10초 이상 같은 작업에 머물면 나타납니다. 파일 읽기라면 저장 장치, SV 파싱이라면 해당 파일 크기와 구문을 먼저 봅니다.</td></tr>
+<tr><th scope="row">성능 상세</th><td data-label="읽는 법">단계별 시간과 비율, 파일별 처리 시간이 긴 순서로 최대 10개 경로와 크기를 보여줍니다. <strong>결과 보기</strong>로 돌아옵니다.</td></tr>
+<tr><th scope="row">중지</th><td data-label="읽는 법">진행 중인 읽기나 DB 연산을 마치고 다음 중지 지점에서 멈춥니다. 이미 저장된 파일 캐시는 재시도에 사용합니다. 최종 DB 반영에 들어가면 중지 버튼이 사라집니다.</td></tr></tbody></table>
+<p><strong>나중에 다시 볼 때</strong>는 <strong>Theseus → 작업 상세 · 산출물</strong>에서 수집 작업을 두 번 누르고 <strong>산출물 → 성능 상세</strong>를 엽니다. 경로가 들어 있는 기록은 사내에 보관하세요.</p>
+<p><strong>설정 저장</strong>은 선택 사항입니다. 저장한 JSON으로 시작하려면 <code>python -B -m theseus desktop --tb-config 설정파일경로 --safe-display</code>를 사용하세요. 실행 중 <strong>설정 열기</strong>는 입력만 불러오며 상단 <strong>현재 DB</strong>가 수집 대상입니다. 같은 DB의 <strong>저장한 입력 → 불러오기</strong>는 이전 경로를 편집할 때, <strong>변경분 반영</strong>은 선택한 저장 입력 그대로 다시 수집할 때 사용합니다. 폴더 전체는 파일 추가·삭제도 다시 확인합니다.</p>
 </details>
-<details id="collect"><summary>GUI에서 직접 수집하기</summary>
-<p>VNC 터미널에서 설치 폴더로 이동합니다. 아래 명령은 설정의 DB를 열고 수집 화면에서 시작합니다. 기존 작업공간이라면 첫 화면의 <strong>TB 수집</strong> 또는 <strong>Theseus → TB 수집 · 변경분 반영</strong>을 누르세요.</p>
-<div class="snippet"><div><span>터미널</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>python -B -m theseus desktop --tb-config tb-input.json</code></pre></div>
-<figure><a class="zoom" href="intake.png" aria-label="TB 폴더 수집 크게 보기"><img loading="lazy" src="intake.png" width="1280" height="800" alt="TB 수집 화면. 폴더 전체를 고르면 TB 상위 폴더 하나만 필요합니다"></a><figcaption>TB 수집 화면. 폴더 전체를 고르면 TB 상위 폴더 하나만 필요합니다 · 클릭해서 확대</figcaption></figure>
-<ol><li><strong>현재 DB</strong>를 확인합니다. <strong>폴더 전체</strong>에서는 TB 상위 폴더를 고릅니다. <strong>컴파일 목록 (filelist)</strong>에서는 컴파일러를 실행한 폴더와 <code>-f</code> 또는 <code>-F</code> 뒤의 파일을 고릅니다. 입력칸에 직접 붙여 넣어도 됩니다.</li><li><strong>수집 이름</strong> 또는 <strong>빌드 이름</strong>을 확인합니다. 컴파일 목록 안에 변수가 있으면 <strong>경로 변수 · 인코딩 · 자료 출처</strong>를 펼쳐 <code>TB_ROOT=/chip/tb</code>처럼 한 줄에 하나씩 넣습니다. 실제 TB는 <code>external</code>입니다.</li><li><strong>경로 확인</strong>을 누릅니다. 소스 개수와 앞쪽 경로가 실제 빌드와 맞는지 확인합니다. 찾지 못한 경로나 변수가 있으면 고친 뒤 다시 확인합니다.</li><li><strong>설정 저장</strong>으로 작업 폴더에 JSON을 보관합니다. <strong>수집 시작</strong>을 누르면 현재 DB에 백그라운드로 수집합니다. 결과 영역에서 파일 수, 분석 항목 수, 미해석 수와 수집한 class·task 이름 및 원본 위치를 봅니다. 자세한 작업 상태는 <strong>Theseus → 작업 상세 · 산출물</strong>에서 확인합니다.</li><li><strong>TESTCASE 한 줄 분석</strong>을 누르고 옵션을 포함한 등록 원문을 넣습니다. 등록 행을 분석하기 전에는 DB에 소스가 들어 있어도 TESTCASE 목록이 비어 있을 수 있습니다.</li></ol>
-<p><strong>다음 실행</strong>에는 <code>desktop --tb-config</code> 뒤에 저장한 설정 경로를 넣으세요. 실행 중 <strong>설정 열기</strong>는 입력만 불러오며 상단 <strong>현재 DB</strong>가 수집 대상입니다. 같은 DB의 <strong>저장한 입력 → 불러오기</strong>는 이전 경로를 편집할 때, <strong>변경분 반영</strong>은 선택한 저장 입력 그대로 다시 수집할 때 사용합니다. 폴더 전체는 파일 추가·삭제도 다시 확인합니다.</p>
-<a class="next" href="#unlinked">파일 수가 0이거나 partial일 때 →</a>
+<details id="more"><summary>여러 건 읽기와 변경분 반영</summary>
+<ul><li>여러 테스트는 작업공간 왼쪽 <strong>목록</strong>에서 UTF-8 등록 파일을 열고 <strong>추출</strong>을 누릅니다. 저장된 응답은 <code>python -B -m theseus desktop --db &quot;$WORK_DB&quot; --roster /path/to/response.json</code>으로도 엽니다. 사내 조회가 준비된 경우 <strong>Theseus → at_rest 목록 읽기</strong>를 사용합니다.</li><li>소스 프로젝트 JSON이 있으면 <strong>TB 수집 → 소스 프로젝트 열기</strong>에서 선택합니다. 빌드가 여러 개라면 <a href="#build">입력 구성</a>을 확인하세요.</li><li>TB가 개정되면 <strong>Theseus → TB 수집 · 변경분 반영 → 저장한 입력 → 변경분 반영</strong>을 누릅니다. 처리한 빌드와 다시 읽은 파일을 확인한 뒤 해당 목록에서 <strong>추출</strong>을 누르세요. 원본에 파일이 생기면 작업을 중단하고 출력 위치를 확인합니다.</li></ul>
+</details>
+<details id="database"><summary>기존 DB 사본 열기</summary>
+<p>이미 작업용 사본이 있으면 아래 경로만 바꿔 엽니다. <strong>없는 경로를 넣으면 빈 DB가 생깁니다.</strong> 원래 쓰던 DB의 초안과 생성 파일까지 필요하면 DB 옆의 <code>.manager</code>와 <code>.sequences</code> 폴더도 같은 위치에 유지하세요.</p>
+<div class="snippet"><div><span>터미널</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>WORK_DB="$WorkSpace/Automation/Theseus-main/work/db/pilot.sqlite"
+if test -f "$WORK_DB"; then
+  python -B -m theseus desktop --db "$WORK_DB"
+else
+  echo "DB 경로를 확인하세요: $WORK_DB"
+fi</code></pre></div>
+<p>처음 사본을 만들 때는 <code>SOURCE_DB</code>를 실제 파일로 바꾸고, <code>WORK_DB</code>에 아직 없는 파일명을 지정하세요. 아래는 SQLite의 읽기 전용 연결로 DB만 복사합니다.</p>
+<div class="snippet"><div><span>터미널</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>export SOURCE_DB="/path/to/existing/theseus.sqlite"
+export WORK_DB="$WorkSpace/Automation/Theseus-main/work/db/pilot.sqlite"
+python -B - &lt;&lt;'PY'
+import os, sqlite3
+from contextlib import closing
+from pathlib import Path
+src = Path(os.environ["SOURCE_DB"]).resolve(strict=True)
+dst = Path(os.environ["WORK_DB"]).resolve()
+dst.parent.mkdir(parents=True, exist_ok=True)
+with closing(sqlite3.connect(src.as_uri()+"?mode=ro", uri=True)) as original:
+    dst.touch(exist_ok=False)
+    with closing(sqlite3.connect(str(dst))) as copy:
+        original.backup(copy)
+print(dst)
+PY</code></pre></div>
+<p>출력된 경로를 확인한 뒤 위의 열기 명령에서 <code>WORK_DB</code>를 같은 경로로 지정하세요. 사본에는 분석·저장본·생성 기록과 결과가 들어갑니다. 초안과 생성 파일은 별도 폴더에 있어 따라오지 않습니다. 경로 충돌은 <a href="#paths">보호 범위</a>를 확인하세요.</p>
 </details>
 <details id="filelist"><summary>특정 빌드만 대조하기 (filelist)</summary>
 <p><strong>언제 filelist가 더 좋나요?</strong></p>
@@ -175,10 +190,10 @@ vcs -f ../lists/tb.f</code></pre></div>
 <p><strong>왜 폴더도 필요한가요?</strong> 목록에 <code>src/top.sv</code>라고만 적혀 있으면 Theseus는 <code>-f</code>일 때 <code>/chip/sim/src/top.sv</code>를, <code>-F</code>일 때 <code>/chip/lists/src/top.sv</code>를 찾습니다. 작업 폴더가 불분명하면 빌드 담당자에게 “컴파일러를 실행한 위치(<code>pwd</code>)와 컴파일 명령 한 줄을 알려주세요”라고 요청하세요.</p>
 <p><strong>컴파일 목록 (filelist)</strong>을 눌러 빌드 입력을 지정합니다. JSON을 미리 고칠 필요가 없습니다.</p>
 <ol><li>위 표대로 폴더와 파일을 고르고 <strong>입력 방식</strong>을 맞춥니다. <strong>빌드 이름</strong>에는 IP와 빌드 구성을 알아보기 쉽게 적으세요. <strong>현재 DB</strong>는 TB와 빌드 입력 폴더 밖에 있어야 합니다.</li><li><strong>경로 확인</strong>을 눌러 소스 개수와 처음 몇 개의 경로가 쓰려는 TB와 맞는지 봅니다. 여기까지는 DB에 쓰지 않습니다.</li><li><strong>설정 저장 → 수집 시작</strong>을 누릅니다. 결과에 수집한 파일 수와 class, task가 보이면 아래의 <strong>DB에 저장된 내용 확인하기</strong>로 돌아가세요.</li></ol>
-<p><strong>한 컴파일 명령에 여러 목록이나 소스가 섞여 있다면</strong> 컴파일러에 전달된 인자를 차례대로 별도 JSON 파일에 저장할 수 있습니다. 예를 들어 <code>vcs -sverilog ../tb/top.sv</code>라면 <code>~/theseus-input/args.json</code>에 <code>[&quot;vcs&quot;, &quot;-sverilog&quot;, &quot;../tb/top.sv&quot;]</code>를 적습니다. <strong>파일 찾기</strong>에서 이 파일을 고르고 <strong>입력 방식</strong>은 <code>argv</code>를 선택합니다. DB는 이 입력 폴더 밖에 두세요. 서로 다른 블록의 명령은 각각 수집하세요.</p>
+<p><strong>한 컴파일 명령에 여러 목록이나 소스가 섞여 있다면</strong> 컴파일러에 전달된 인자를 차례대로 별도 JSON 파일에 저장할 수 있습니다. 예를 들어 <code>vcs -sverilog ../tb/top.sv</code>라면 <code>$WorkSpace/Automation/Theseus-main/work/args.json</code>에 <code>[&quot;vcs&quot;, &quot;-sverilog&quot;, &quot;../tb/top.sv&quot;]</code>를 적습니다. <strong>파일 찾기</strong>에서 이 파일을 고르고 <strong>입력 방식</strong>은 <code>argv</code>를 선택합니다. DB는 이 입력 폴더 밖에 두세요. 서로 다른 블록의 명령은 각각 수집하세요.</p>
 <p><strong>터미널만 쓰려면</strong> 설치 폴더의 <code>tb-input.json</code>을 작업 폴더로 한 번 복사하고, 복사본에 실제 값을 채우세요. GUI에서 <strong>설정 저장</strong>으로 만든 파일이 있으면 그대로 사용합니다.</p>
-<div class="snippet"><div><span>터미널</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>mkdir -p "$HOME/theseus-work"
-CFG="$HOME/theseus-work/tb-input.json"
+<div class="snippet"><div><span>터미널</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>mkdir -p "$WorkSpace/Automation/Theseus-main/work/db"
+CFG="$WorkSpace/Automation/Theseus-main/work/db/tb-input.json"
 cp -n tb-input.json "$CFG"
 vi "$CFG"</code></pre></div>
 <div class="snippet"><div><span>JSON 설정</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>{
@@ -187,7 +202,7 @@ vi "$CFG"</code></pre></div>
   "filelist": "/chip/lists/tb.f",
   "mode": "f",
   "subject": "my_tb",
-  "db": "~/theseus-work/first-tb.sqlite",
+  "db": "@workspace/db/first-tb.sqlite",
   "vars": {},
   "encoding": "utf-8",
   "origin": "external"
@@ -198,74 +213,43 @@ vi "$CFG"</code></pre></div>
 <p><strong>이제 수집합니다.</strong> GUI로 수집을 마쳤다면 이 명령은 생략하세요. 같은 설정으로 다시 실행하면 기존 수집 정보를 재사용합니다.</p>
 <div class="snippet"><div><span>터미널</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>python -B -m theseus collect-tb "$CFG"</code></pre></div>
 <p>결과에서 <code>db</code>, <code>file_count</code>, <code>declarations</code>를 확인합니다. <code>parse_status</code>가 <code>partial</code>이면 <code>issues</code>에 나온 미해석 입력을 먼저 보세요. DB와 설정, 결과에는 사내 경로와 소스 정보가 포함될 수 있으므로 사내에 보관하세요.</p>
-<a class="next" href="#unlinked">파일 수가 0이거나 partial일 때 →</a>
 </details>
-<details id="database"><summary>기존 DB 사본 열기</summary>
-<p>이미 작업용 사본이 있으면 아래 경로만 바꿔 엽니다. <strong>없는 경로를 넣으면 빈 DB가 생깁니다.</strong> 원래 쓰던 DB의 초안과 생성 파일까지 필요하면 DB 옆의 <code>.manager</code>와 <code>.sequences</code> 폴더도 같은 위치에 유지하세요.</p>
-<div class="snippet"><div><span>터미널</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>WORK_DB="$HOME/theseus-work/pilot.sqlite"
-if test -f "$WORK_DB"; then
-  python -B -m theseus desktop --db "$WORK_DB"
-else
-  echo "DB 경로를 확인하세요: $WORK_DB"
-fi</code></pre></div>
-<p>처음 사본을 만들 때는 <code>SOURCE_DB</code>를 실제 파일로 바꾸고, <code>WORK_DB</code>에 아직 없는 파일명을 지정하세요. 아래는 SQLite의 읽기 전용 연결로 DB만 복사합니다.</p>
-<div class="snippet"><div><span>터미널</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>export SOURCE_DB="/path/to/existing/theseus.sqlite"
-export WORK_DB="$HOME/theseus-work/pilot.sqlite"
-python -B - &lt;&lt;'PY'
-import os, sqlite3
-from contextlib import closing
-from pathlib import Path
-src = Path(os.environ["SOURCE_DB"]).resolve(strict=True)
-dst = Path(os.environ["WORK_DB"]).resolve()
-dst.parent.mkdir(parents=True, exist_ok=True)
-with closing(sqlite3.connect(src.as_uri()+"?mode=ro", uri=True)) as original:
-    dst.touch(exist_ok=False)
-    with closing(sqlite3.connect(str(dst))) as copy:
-        original.backup(copy)
-print(dst)
-PY</code></pre></div>
-<p>출력된 경로를 확인한 뒤 위의 열기 명령에서 <code>WORK_DB</code>를 같은 경로로 지정하세요. 사본에는 분석·저장본·생성 기록과 결과가 들어갑니다. 초안과 생성 파일은 별도 폴더에 있어 따라오지 않습니다. 경로 충돌은 <a href="#paths">보호 범위</a>를 확인하세요.</p>
+<h3 class="group">터미널 명령</h3>
+<details id="cli"><summary>터미널에서 수집하고 DB 조회하기</summary>
+<p><strong>터미널만 쓴다면</strong> 설치 폴더에서 아래 명령을 사용합니다. <code>$WorkSpace</code>가 설정되어 있어야 합니다. 첫 명령으로 경로를 확인한 뒤 두 번째 명령으로 수집하세요. 저장 위치를 바꾸려면 두 명령 모두 끝에 <code>--db &quot;원하는 DB 경로&quot;</code>를 붙입니다.</p>
+<div class="snippet"><div><span>터미널</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>python -B -m theseus collect-tb --folder "$WorkSpace/Verification" --preview
+python -B -m theseus collect-tb --folder "$WorkSpace/Verification"</code></pre></div>
+<p>기본 이름 first-tb로 만들면 터미널과 GUI의 DB는 <code>@workspace/db/first-tb.sqlite</code>이고 수집 이름은 <code>my_tb</code>입니다. GUI에서 다른 수집 이름이나 인코딩을 지정했다면 <strong>설정 저장</strong>으로 만든 JSON을 <code>collect-tb</code> 뒤에 넣으세요. 폴더 설정은 <code>mode</code>가 <code>folder</code>이고 <code>workdir</code>에 TB 폴더를 저장합니다. <code>filelist</code>는 비워 둡니다.</p>
+<p><strong>먼저 DB를 다시 읽습니다.</strong> 아래는 동봉한 GUI 설정 또는 <code>--folder</code> 기본값입니다. DB나 수집 이름을 바꿨다면 두 변수에 실제 값을 넣으세요. 기존 DB에서 수집 이름을 모르면 <code>--test &quot;$SUBJECT&quot;</code>를 빼세요.</p>
+<div class="snippet"><div><span>터미널</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>WORK_DB="$WorkSpace/Automation/Theseus-main/work/db/first-tb.sqlite"
+SUBJECT="my_tb"
+python -B -m theseus intakes --db "$WORK_DB" --test "$SUBJECT"</code></pre></div>
+<table><thead><tr><th scope="col">출력 항목</th><th scope="col">확인할 것</th></tr></thead><tbody>
+<tr><th scope="row"><code>intake_digest</code></th><td data-label="확인할 것">수집본 고유값입니다. 같은 빌드를 여러 번 수집했다면 방금 <code>collect-tb</code>가 출력한 값이나 GUI 결과의 <strong>수집본</strong>과 일치하는 값을 복사하세요.</td></tr>
+<tr><th scope="row"><code>file_count</code></th><td data-label="확인할 것">실제로 읽은 파일 수입니다. 0보다 크고 필요한 파일이 포함됐는지 확인합니다.</td></tr>
+<tr><th scope="row"><code>entity_count</code></th><td data-label="확인할 것">소스에서 찾은 선언·호출 등 정적 분석 항목 수입니다.</td></tr>
+<tr><th scope="row"><code>unknown_count</code></th><td data-label="확인할 것">해석을 마치지 못한 항목 수입니다. <code>collect-tb</code> 출력의 <code>parse_status</code>와 <code>issues</code>도 확인합니다. <code>partial</code>이면 빠진 입력부터 점검하세요.</td></tr></tbody></table>
+<p><strong>class와 task를 조회합니다.</strong> 첫 줄에 복사한 <code>intake_digest</code>를 넣으세요. 같은 DB에 다른 빌드가 있어도 선택한 수집본에서 각각 최대 5개만 읽습니다.</p>
+<div class="snippet"><div><span>터미널</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>INTAKE="여기에_intake_digest_값"
+python -B -m theseus entities "$INTAKE" --db "$WORK_DB" --kind class --limit 5
+python -B -m theseus entities "$INTAKE" --db "$WORK_DB" --kind task --limit 5</code></pre></div>
+<p>선언 이름과 원본 경로가 아는 TB와 일치하는지 보세요. 특정 클래스만 찾으려면 <code>python -B -m theseus tb-find &quot;실제클래스명&quot; --db &quot;$WORK_DB&quot;</code>를 사용합니다. 이 검색은 DB 전체를 대상으로 하므로 결과의 <code>intake_digest</code>도 대조하세요.</p>
+<p><strong>여기까지가 DB 생성과 확인입니다.</strong> 파일 목록과 소스에서 읽을 수 있는 선언, 호출, 전처리 조건을 정적으로 기록합니다. DB와 보고서에는 사내 코드와 경로가 들어갈 수 있으므로 사내에 보관하세요.</p>
 </details>
-<details id="more"><summary>여러 건 읽기와 변경분 반영</summary>
-<ul><li>여러 테스트는 작업공간 왼쪽 <strong>목록</strong>에서 UTF-8 등록 파일을 열고 <strong>추출</strong>을 누릅니다. 저장된 응답은 <code>python -B -m theseus desktop --db &quot;$WORK_DB&quot; --roster /path/to/response.json</code>으로도 엽니다. 사내 조회가 준비된 경우 <strong>Theseus → at_rest 목록 읽기</strong>를 사용합니다.</li><li>소스 프로젝트 JSON이 있으면 <strong>TB 수집 → 소스 프로젝트 열기</strong>에서 선택합니다. 빌드가 여러 개라면 <a href="#build">입력 구성</a>을 확인하세요.</li><li>TB가 개정되면 <strong>Theseus → TB 수집 · 변경분 반영 → 저장한 입력 → 변경분 반영</strong>을 누릅니다. 처리한 빌드와 다시 읽은 파일을 확인한 뒤 해당 목록에서 <strong>추출</strong>을 누르세요. 원본에 파일이 생기면 작업을 중단하고 출력 위치를 확인합니다.</li></ul>
-</details>
-<details id="demo"><summary>화면 설명에 사용한 자료</summary>
-<p>실제 자료가 없어도 됩니다. 설치 폴더에서 첫 줄은 새 폴더나 빈 폴더에 <strong>한 번만</strong> 실행하세요. 다시 열 때는 두 번째 줄만 실행합니다.</p>
-<div class="snippet"><div><span>터미널</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>python -B -m examples.phase4.demo local/phase4-eval
-python -B -m theseus desktop --db local/phase4-eval/work/theseus.sqlite</code></pre></div>
-<ol><li>왼쪽 114개 등록 행 중 <strong>1행</strong>을 두 번 누릅니다. <strong>시나리오</strong>에서 검사 동작을 누르고 <strong>원본</strong>에서 기대값 <code>7</code>을 찾습니다.</li><li><strong>결과 → 실행 · 이슈 → 결과 가져오기</strong>에서 <code>local/phase4-eval/rx-result.json</code>을 엽니다.</li><li><strong>2회차 실패</strong>에서 기대 <code>7</code>, 관측 <code>6</code>을 확인하세요. <strong>추적 → 동작 위치</strong>를 누르면 당시 검사로 이동합니다. 예제의 모든 결과는 합성입니다.</li></ol>
-<p>예제 생성 시 <code>--with-results</code>를 붙였다면 결과가 이미 들어 있습니다. 가져오기를 건너뛰고 RX 실행을 선택하세요. 가이드의 화면도 이 방식으로 준비했습니다.</p>
+<details id="discover"><summary>TESTCASE 목록 없이 후보 찾기</summary>
+<p>위의 <strong>터미널에서 수집하고 DB 조회하기</strong> 절에서 확인한 <code>INTAKE</code>와 <code>WORK_DB</code>를 사용합니다. 원본을 다시 수집할 필요가 없습니다. 큰 TB에서는 후보별 분석에 시간이 걸릴 수 있습니다.</p>
+<div class="snippet"><div><span>터미널</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>python -B -m theseus index-testcases "$INTAKE" --db "$WORK_DB"
+python -B -m theseus testcases --db "$WORK_DB"</code></pre></div>
+<p><code>basis=source_candidates</code>는 <code>uvm_test</code> 상속이나 <code>run_phase</code> 선언 등을 근거로 찾은 후보입니다. <code>cases</code>는 후보 수, <code>indexed</code>는 분석이 연결된 수, <code>unresolved</code>는 미해결 수입니다. 실제 회귀에 등록됐는지와 실행 옵션은 등록 목록으로 확인하세요.</p>
+<p>결과의 <code>catalog</code> 값을 아래에 넣으면 후보별 이름과 연결 사유를 볼 수 있습니다. <code>less</code>에서 <code>/test_id</code>로 검색하고 <code>q</code>로 나옵니다.</p>
+<div class="snippet"><div><span>터미널</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>CATALOG="여기에_catalog_값"
+python -B -m theseus testcases "$CATALOG" --db "$WORK_DB" | less</code></pre></div>
+<p>관심 있는 후보의 <code>test_id</code>를 복사합니다. 분석이 연결된 후보는 실행 구조와 검증 의도도 터미널에서 읽을 수 있습니다.</p>
+<div class="snippet"><div><span>터미널</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>TEST_ID="여기에_test_id_값"
+python -B -m theseus testcases "$CATALOG" --db "$WORK_DB" --id "$TEST_ID" --view flow | less
+python -B -m theseus testcases "$CATALOG" --db "$WORK_DB" --id "$TEST_ID" --view intent | less</code></pre></div>
 </details>
 <h3 class="group" id="problems">문제 해결</h3>
-<details id="crash"><summary>조작 중에 갑자기 꺼져요</summary>
-<p><strong>Segmentation fault (core dumped)</strong>가 뜨면 DB와 옆의 <code>.manager</code>, <code>.sequences</code>를 그대로 두세요. VNC 터미널에서 새 main을 푼 <code>Theseus-main</code>으로 이동한 뒤 <code>python -B -m theseus desktop --help</code>에 <code>--safe-display</code>가 보이는지 확인합니다.</p>
-<p><strong>1. 같은 DB를 전용 글꼴로 엽니다.</strong> 아래 <code>WORK_DB</code>를 꺼진 창에서 쓰던 DB로 바꾸세요. 파일이 없다고 나오면 경로부터 확인합니다. 로그 위치는 터미널에 표시됩니다.</p>
-<div class="snippet"><div><span>터미널</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>WORK_DB="$HOME/theseus-work/first-tb.sqlite"
-if test -f "$WORK_DB"; then
-  mkdir -p "$HOME/theseus-work"
-  LOG=$(mktemp "$HOME/theseus-work/desktop.XXXXXX")
-  echo "$LOG"
-  python -B -X faulthandler -m theseus desktop --db "$WORK_DB" \
-    --safe-display --diagnose 2&gt;"$LOG"
-else
-  echo "DB 경로를 확인하세요: $WORK_DB"
-fi</code></pre></div>
-<p><strong>2. 열렸다면</strong> 저장본과 <strong>Theseus → 초안 다시 열기</strong>에서 마지막 작업을 확인하세요. 종료 직전 보관되지 않은 입력은 누락될 수 있습니다. Linux에서 <code>--safe-display</code>는 이 창에 동봉한 나눔고딕 두 파일만 사용합니다. 고정폭이나 일부 문자의 모양은 달라질 수 있습니다.</p>
-<p><strong>시작할 때 이전 탭을 여는 중에 꺼진다면</strong> 위 명령의 <code>--safe-display --diagnose</code> 뒤에 <code>--no-restore</code>를 추가하세요. 이번에만 탭과 배치 복원을 건너뜁니다. 이전 배치와 초안은 유지됩니다.</p>
-<p><strong>3. 다시 꺼지면</strong> 반복 실행하지 않아도 됩니다. 로그 경로가 표시됐다면 같은 터미널에서 마지막 부분을 확인하세요.</p>
-<div class="snippet"><div><span>터미널</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>tail -n 50 "$LOG"</code></pre></div>
-<p>마지막 조작, 마지막 <code>[theseus +...]</code> 단계, <code>Fatal Python error</code> 아래 <code>Current thread</code>의 모듈·함수명, Python·Tk 버전을 적어 두세요. <strong>로그와 core는 사내에 보관하세요.</strong> 경로와 원문이 들어 있을 수 있습니다. 원인은 현장 기록으로 확인해야 합니다. 그동안 파싱은 ‘실제 TB로 DB 만들기’로 계속할 수 있습니다.</p>
-<a class="next" href="#terminal">터미널에서 DB 만들기 →</a>
-</details>
-<details id="fonts"><summary>글씨가 작거나 흐려요</summary>
-<ol><li><strong>VNC 뷰어</strong>에서 화면 맞춤을 끄고 100% 또는 1:1로 봅니다. 다른 앱도 흐리면 VNC 세션 해상도와 뷰어 배율부터 확인하세요.</li><li><strong>Theseus → 글자 크기 → 115%</strong>를 선택합니다. 작으면 130%로 올려 보세요. Ctrl과 + 또는 -는 전체 글자 크기, 캔버스 안에서 Ctrl과 휠은 시나리오 배율을 바꿉니다.</li><li><strong>Theseus → 글꼴 선택 · Font</strong>에서 한글 미리보기를 비교하고 <strong>적용</strong>합니다. <strong>기본값 → 적용</strong>으로 자동 선택과 100%로 돌아갑니다.</li></ol>
-<figure><a class="zoom" href="font.png" aria-label="글꼴 선택 크게 보기"><img loading="lazy" src="font.png" width="383" height="302" alt="작업공간 글꼴 창. 왼쪽은 글꼴, 오른쪽은 크기입니다"></a><figcaption>작업공간 글꼴 창. 왼쪽은 글꼴, 오른쪽은 크기입니다 · 클릭해서 확대</figcaption></figure>
-<p>계속 흐리거나 네모로 보이면 <strong>Theseus → 표시 정보 · 글꼴</strong>을 엽니다. 아래 명령은 DB를 열지 않고 각각 일반 설정과 전용 글꼴 설정을 확인합니다.</p>
-<div class="snippet"><div><span>터미널</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>python -B -m theseus display-info
-python -B -m theseus display-info --safe-display</code></pre></div>
-<p><code>selected</code>와 실제 한글에 쓰인 <code>hangul</code>을 비교합니다. Linux 전용 모드에서 <code>isolated_fonts</code>와 <code>nanum_visible</code>이 모두 <code>true</code>면 동봉 글꼴이 보이는 상태입니다. 아니라면 설치 폴더의 <code>theseus/fonts</code>에 글꼴 두 개가 있는지 보세요. 화면 품질은 같은 해상도와 배율에서 직접 대조해야 합니다.</p>
-<p>일반 실행에서 VNC용 글꼴 설정을 읽었는지는 <code>vnc_rule_loaded</code>로 확인합니다. 기존 시스템 설정과 비교하려면 실행 명령 앞에 <code>THESEUS_FONT_RENDER=system</code>을 붙입니다. <code>THESEUS_ZOOM=115</code>로 크기를 지정할 수도 있습니다.</p>
-</details>
 <details id="unlinked"><summary>파일이나 테스트가 안 보여요</summary>
 <table><thead><tr><th scope="col">화면 또는 메시지</th><th scope="col">먼저 해 볼 일</th></tr></thead><tbody>
 <tr><th scope="row"><code>No module named theseus</code> 또는 옵션 인식 실패</th><td data-label="먼저 해 볼 일">새 ZIP의 설치 폴더로 이동해 <code>python -B -m theseus collect-tb --help</code>에 <code>--folder</code>가 있는지 확인합니다.</td></tr>
@@ -280,6 +264,35 @@ python -B -m theseus display-info --safe-display</code></pre></div>
 <tr><th scope="row">복수 후보</th><td data-label="먼저 해 볼 일">해당 행의 <strong>수집본</strong>에서 빌드 대상과 입력 경로를 대조하고 <strong>이 행에 적용</strong>을 누릅니다. 근거가 없으면 미확인으로 둡니다.</td></tr>
 <tr><th scope="row">실행 결과가 없어요</th><td data-label="먼저 해 볼 일">파싱만으로 판정이 생기지 않습니다. <strong>결과 → 실행 · 이슈 → 결과 가져오기</strong>에서 DV 오너에게 받은 해당 생성본의 결과를 엽니다.</td></tr></tbody></table>
 </details>
+<details id="crash"><summary>조작 중에 갑자기 꺼져요</summary>
+<p><strong>Segmentation fault (core dumped)</strong>가 뜨면 DB와 옆의 <code>.manager</code>, <code>.sequences</code>를 그대로 두세요. VNC 터미널에서 새 main을 푼 <code>Theseus-main</code>으로 이동한 뒤 <code>python -B -m theseus desktop --help</code>에 <code>--safe-display</code>가 보이는지 확인합니다.</p>
+<p><strong>1. 같은 DB를 전용 글꼴로 엽니다.</strong> 아래 <code>WORK_DB</code>를 꺼진 창에서 쓰던 DB로 바꾸세요. 파일이 없다고 나오면 경로부터 확인합니다. 로그 위치는 터미널에 표시됩니다.</p>
+<div class="snippet"><div><span>터미널</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>WORK_DB="$WorkSpace/Automation/Theseus-main/work/db/first-tb.sqlite"
+if test -f "$WORK_DB"; then
+  mkdir -p "$WorkSpace/Automation/Theseus-main/work/db"
+  LOG=$(mktemp "$WorkSpace/Automation/Theseus-main/work/db/desktop.XXXXXX")
+  echo "$LOG"
+  python -B -X faulthandler -m theseus desktop --db "$WORK_DB" \
+    --safe-display --diagnose 2&gt;"$LOG"
+else
+  echo "DB 경로를 확인하세요: $WORK_DB"
+fi</code></pre></div>
+<p><strong>2. 열렸다면</strong> 저장본과 <strong>Theseus → 초안 다시 열기</strong>에서 마지막 작업을 확인하세요. 종료 직전 보관되지 않은 입력은 누락될 수 있습니다. Linux에서 <code>--safe-display</code>는 해당 프로세스에서 ZIP에 들어 있는 글꼴만 사용합니다.</p>
+<p><strong>시작할 때 이전 탭을 여는 중에 꺼진다면</strong> 위 명령의 <code>--safe-display --diagnose</code> 뒤에 <code>--no-restore</code>를 추가하세요. 이번에만 탭과 배치 복원을 건너뜁니다. 이전 배치와 초안은 유지됩니다.</p>
+<p><strong>3. 다시 꺼지면</strong> 반복 실행하지 않아도 됩니다. 로그 경로가 표시됐다면 같은 터미널에서 마지막 부분을 확인하세요.</p>
+<div class="snippet"><div><span>터미널</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>tail -n 50 "$LOG"</code></pre></div>
+<p>마지막 조작, 마지막 <code>[theseus +...]</code> 단계, <code>Fatal Python error</code> 아래 <code>Current thread</code>의 모듈·함수명, Python·Tk 버전을 적어 두세요. <strong>로그와 core는 사내에 보관하세요.</strong> 경로와 원문이 들어 있을 수 있습니다. 원인은 현장 기록으로 확인해야 합니다. 그동안 파싱은 ‘실제 TB로 DB 만들기’로 계속할 수 있습니다.</p>
+<a class="next" href="#cli">터미널로 수집하기 →</a>
+</details>
+<details id="fonts"><summary>글씨가 작거나 흐려요</summary>
+<ol><li><strong>VNC 뷰어</strong>에서 화면 맞춤을 끄고 100% 또는 1:1로 봅니다. 다른 앱도 흐리면 VNC 세션 해상도와 뷰어 배율부터 확인하세요.</li><li><strong>Theseus → 글자 크기 → 115%</strong>를 선택합니다. 작으면 130%로 올려 보세요. Ctrl과 + 또는 -는 전체 글자 크기, 캔버스 안에서 Ctrl과 휠은 시나리오 배율을 바꿉니다.</li><li><strong>Theseus → 글꼴 선택 · Font</strong>에서 한글과 고정폭 줄의 <code>IP_Interface</code>, 대문자 <code>I</code>, 소문자 <code>l</code>, 숫자 <code>1</code>을 비교하고 <strong>적용</strong>합니다. <strong>기본값 → 적용</strong>으로 자동 선택과 100%로 돌아갑니다.</li></ol>
+<figure><a class="zoom" href="font.png" aria-label="글꼴 선택 크게 보기"><img loading="lazy" src="font.png" width="403" height="378" alt="작업공간 글꼴 창. 왼쪽은 글꼴, 오른쪽은 크기입니다"></a><figcaption>작업공간 글꼴 창. 왼쪽은 글꼴, 오른쪽은 크기입니다 · 클릭해서 확대</figcaption></figure>
+<p>계속 흐리거나 네모로 보이면 <strong>Theseus → 표시 정보 · 글꼴</strong>을 엽니다. 아래 명령은 DB를 열지 않고 각각 일반 설정과 전용 글꼴 설정을 확인합니다.</p>
+<div class="snippet"><div><span>터미널</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>python -B -m theseus display-info
+python -B -m theseus display-info --safe-display</code></pre></div>
+<p>기본 한글 글꼴은 <code>Pretendard</code>, 코드와 파일명은 <code>JetBrains Mono</code>입니다. <code>selected</code>와 실제 한글에 쓰인 <code>hangul</code>, 코드에 쓰인 <code>code</code>를 비교합니다. Linux 전용 모드는 <code>isolated_fonts</code>가 <code>true</code>입니다. 글꼴을 못 찾으면 <code>theseus/fonts</code>의 TTF 8개와 설치 폴더를 확인하세요.</p>
+<p>일반 실행에서 VNC용 글꼴 설정을 읽었는지는 <code>vnc_rule_loaded</code>로 확인합니다. 기존 시스템 설정과 비교하려면 실행 명령 앞에 <code>THESEUS_FONT_RENDER=system</code>을 붙입니다. <code>THESEUS_ZOOM=115</code>로 크기를 지정할 수도 있습니다.</p>
+</details>
 <details id="checker"><summary>판정 근거를 찾지 못했습니다</summary>
 <p>호출은 찾았지만 어떤 값끼리 비교하는지 모를 때 나옵니다. 원본에서 검사 함수의 본문과 호출 인자를 확인하세요. <strong>실행 실패나 통과를 뜻하지 않습니다.</strong> 실제 역할이 불명확하면 <a href="#roles">카탈로그와 역할</a>을 확인하고 미확인으로 둡니다.</p>
 <p>아래는 <code>verify_data(got, 7)</code>의 첫 인자가 관측값이고 둘째가 기대값인 <strong>합성 예시</strong>입니다. 같은 이름의 모든 호출이 이 규약을 따를 때만 사용하세요. 작업 폴더에 실제 등록명과 역할로 바꿔 두 파일을 준비합니다.</p>
@@ -290,11 +303,19 @@ python -B -m theseus index-testcases "$INTAKE" --db "$WORK_DB" \
 python -B -m theseus extract-flows --db "$WORK_DB" --testcase "$TESTCASE"</code></pre></div>
 <p>GUI에서 <strong>새로고침 → 해당 목록 → 추출</strong> 후 새 분석 행을 열어 <strong>의도</strong>에서 실제로 확인한 관측·기대 인자와 원본 위치가 일치하는지 대조합니다. 기존 탭은 이전 분석을 가리킬 수 있습니다. 여기서 복원한 것은 정적 검사 조건입니다. 실행 PASS·FAIL은 DV 오너의 결과로만 확인합니다.</p>
 </details>
+<h3 class="group">참고 자료</h3>
+<details id="demo"><summary>화면 설명에 사용한 자료</summary>
+<p>실제 자료가 없어도 됩니다. 설치 폴더에서 첫 줄은 새 폴더나 빈 폴더에 <strong>한 번만</strong> 실행하세요. 다시 열 때는 두 번째 줄만 실행합니다.</p>
+<div class="snippet"><div><span>터미널</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>python -B -m examples.phase4.demo local/phase4-eval
+python -B -m theseus desktop --db local/phase4-eval/work/theseus.sqlite</code></pre></div>
+<ol><li>왼쪽 114개 등록 행 중 <strong>1행</strong>을 두 번 누릅니다. <strong>시나리오</strong>에서 검사 동작을 누르고 <strong>원본</strong>에서 기대값 <code>7</code>을 찾습니다.</li><li><strong>결과 → 실행 · 이슈 → 결과 가져오기</strong>에서 <code>local/phase4-eval/rx-result.json</code>을 엽니다.</li><li><strong>2회차 실패</strong>에서 기대 <code>7</code>, 관측 <code>6</code>을 확인하세요. <strong>추적 → 동작 위치</strong>를 누르면 당시 검사로 이동합니다. 예제의 모든 결과는 합성입니다.</li></ol>
+<p>예제 생성 시 <code>--with-results</code>를 붙였다면 결과가 이미 들어 있습니다. 가져오기를 건너뛰고 RX 실행을 선택하세요. 가이드의 화면도 이 방식으로 준비했습니다.</p>
+</details>
 </section>
 <section id="workspace"><h2><span>02</span>화면과 조작</h2>
 <p>왼쪽에서 테스트를 두 번 누르고 가운데에서 동작을 선택하세요. 오른쪽에 조건과 근거가 보입니다. 아래 <strong>탐색 · 속성 · 결과</strong>로 필요한 영역만 펼치세요.</p>
 <details><summary>화면과 단축키 보기</summary>
-<figure><a class="zoom" href="workspace.png" aria-label="시나리오 크게 보기"><img loading="lazy" src="workspace.png" width="1440" height="900" alt="합성 RX 시나리오. 아래 결과 영역을 접고 검사 동작과 정적 근거를 선택한 모습"></a><figcaption>합성 RX 시나리오. 아래 결과 영역을 접고 검사 동작과 정적 근거를 선택한 모습 · 클릭해서 확대</figcaption></figure>
+<figure><a class="zoom" href="workspace.png" aria-label="시나리오 크게 보기"><img loading="lazy" src="workspace.png" width="1500" height="1080" alt="합성 RX 시나리오. 아래 결과 영역을 접고 검사 동작과 정적 근거를 선택한 모습"></a><figcaption>합성 RX 시나리오. 아래 결과 영역을 접고 검사 동작과 정적 근거를 선택한 모습 · 클릭해서 확대</figcaption></figure>
 <table><thead><tr><th scope="col">영역</th><th scope="col">작업과 확인점</th></tr></thead><tbody>
 <tr><th scope="row">상단</th><td data-label="작업과 확인점">DB·프로젝트·빌드·IP·Binding revision과 현재 단계를 확인합니다. <strong>F1</strong>은 DB 경로와 단축키, <strong>Theseus</strong> 메뉴는 수집·분석·기존 생성 도구를 엽니다.</td></tr>
 <tr><th scope="row">왼쪽 탐색기</th><td data-label="작업과 확인점">목록을 바꾸고 IP·Block·Feature·옵션을 검색합니다. <strong>원문</strong>은 등록 행 전체, <strong>수집본</strong>은 후보 비교, <strong>실행</strong>은 해당 분석의 과거 결과를 엽니다.</td></tr>
@@ -302,7 +323,7 @@ python -B -m theseus extract-flows --db "$WORK_DB" --testcase "$TESTCASE"</code>
 <tr><th scope="row">오른쪽</th><td data-label="작업과 확인점">선택한 동작의 <strong>근거</strong>를 먼저 읽습니다. <strong>편집</strong>과 <strong>문장</strong>에서 제안한 변경을 <strong>검토</strong>에서 적용하거나 닫습니다.</td></tr>
 <tr><th scope="row">아래</th><td data-label="작업과 확인점"><strong>실행 · 이슈</strong>, <strong>버전 · L2</strong>, <strong>작업 기록</strong>을 전환합니다. 작업 실패는 메시지와 입력을 함께 확인합니다.</td></tr>
 <tr><th scope="row">배치</th><td data-label="작업과 확인점">경계선을 끌어 크기를 바꿉니다. 하단 <strong>탐색 / 속성 / 결과</strong> 또는 Ctrl+B / Ctrl+I / Ctrl+J로 접고 펼칩니다. 작은 창에서 자동으로 접힌 패널도 여기서 엽니다.</td></tr>
-<tr><th scope="row">글자와 이동</th><td data-label="작업과 확인점">상단 <strong>어둡게 / 밝게</strong>, <strong>Theseus → 글자 크기</strong>, Ctrl+F 검색, Ctrl+Tab 탭 이동, Ctrl+W 닫기, F5 새로고침을 사용합니다. 캔버스는 Ctrl+휠 확대, 휠 세로 이동, Shift+휠 가로 이동, 빈 곳 끌기로 이동합니다.</td></tr></tbody></table>
+<tr><th scope="row">글자와 이동</th><td data-label="작업과 확인점">다크 작업공간에서 <strong>Theseus → 글자 크기</strong>, Ctrl+F 검색, Ctrl+Tab 탭 이동, Ctrl+W 닫기, F5 새로고침을 사용합니다. 캔버스는 Ctrl+휠 확대, 휠 세로 이동, Shift+휠 가로 이동, 빈 곳 끌기로 이동합니다.</td></tr></tbody></table>
 <p>화면이 좁을 때 <strong>결과</strong>와 <strong>탐색</strong>을 접고 <strong>맞춤</strong>으로 전체 구성을 본 다음 <strong>선택</strong>으로 읽을 크기로 돌아가세요. 변화가 없는 작은 글자, 가려진 명령, 클릭하기 어려운 연결선이 있으면 창 크기와 글자 배율을 기록하세요.</p>
 </details>
 </section>
@@ -370,7 +391,7 @@ n6 입력0을 9로 변경</code></pre></div>
 <section id="trace"><h2><span>07</span>실행 결과와 실패 회차</h2>
 <p><strong>결과 → 실행 · 이슈 → 결과 가져오기</strong>에서 오너가 준 결과 JSON 또는 로그를 엽니다. 실패 행의 기대값과 관측값을 보고 <strong>추적 → 동작 위치</strong>에서 당시 검사로 돌아갑니다.</p>
 <details><summary>2회차 실패 따라가기</summary>
-<figure><a class="zoom" href="trace.png" aria-label="실행 추적 크게 보기"><img loading="lazy" src="trace.png" width="1440" height="900" alt="합성 RX 2회차 실패와 원본·생성 위치, 기대·관측, Transaction과 표본"></a><figcaption>합성 RX 2회차 실패와 원본·생성 위치, 기대·관측, Transaction과 표본 · 클릭해서 확대</figcaption></figure>
+<figure><a class="zoom" href="trace.png" aria-label="실행 추적 크게 보기"><img loading="lazy" src="trace.png" width="1440" height="940" alt="합성 RX 2회차 실패와 원본·생성 위치, 기대·관측, Transaction과 표본"></a><figcaption>합성 RX 2회차 실패와 원본·생성 위치, 기대·관측, Transaction과 표본 · 클릭해서 확대</figcaption></figure>
 <ol><li><strong>결과 → 실행 · 이슈 → 결과 가져오기</strong>에서 예제 <code>local/phase4-eval/rx-result.json</code>을 엽니다. 이미 등록했다면 왼쪽 실행 표의 RX 행을 선택합니다. JSON은 자체 <code>origin</code>을 읽고 텍스트 로그는 가져오기 옆의 <strong>합성 로그 / DV 로그</strong> 선택을 사용합니다.</li><li><strong>2회차 실패</strong>가 먼저 열려야 합니다. 1회차는 통과, 2회차는 기대 7·관측 6, Transaction <code>tx-2</code>, 표본 <code>s2</code>입니다. 3회차에는 도달 기록만 있습니다. 표의 정렬은 실패 우선이며, 타임라인은 기록된 시각을 사용합니다.</li><li><strong>표본</strong>을 누르면 <code>test.sv</code> 19행, <strong>추적 → 동작 위치</strong>를 누르면 당시 검사가 펼쳐집니다. <strong>원본</strong>은 20행, <strong>생성</strong>은 해당 예제의 <code>sequence.svh</code> 29행입니다. <strong>호출 대조</strong>에서 adapter도 확인합니다. 연결이 틀리면 회차·분기·세 위치를 적습니다.</li><li><strong>추적 → 도달·판정</strong>에서 도달 3·통과 1·실패 1·미판정 1을 확인합니다. 명시적 0은 집계 시점 미도달입니다. 집계나 기록이 없으면 근거 부족입니다. <strong>실행 근거</strong>에서 전체 식별자와 근거를 확인합니다.</li><li>실행 탭에서 <strong>초안으로 복사</strong>해 입력 한 곳을 바꾼 다음 과거 실행을 다시 선택합니다. 기존 실패는 원래 버전·생성본에 남아야 합니다. 현재 초안의 새 값과 뒤섞이면 두 버전과 실행 ID를 기록합니다.</li><li>실제 평가에서는 오너의 <a href="#owner">결과 JSON 또는 TH4 로그</a>를 사용합니다. manifest와 실행 데이터, 빌드, seed, 옵션을 같이 확인합니다. 실행 근거로 확정한 사실과 원인 가설을 분리해 적으세요. 판정이 누락된 로그에서 PASS를 추정할 수 없습니다.</li></ol>
 <p>양의 길이로 겹치는 서로 다른 가지의 <code>TH4_WINDOW</code>가 있을 때만 관측 중첩이 표시됩니다. 가로 막대는 기록된 호출 구간입니다. DUT 자극이 실제로 겹쳤는지는 추가 근거로 판단합니다. 시각이 없으면 표와 근거를 사용하세요. 밀집된 시점은 일부만 그리고 아래 회차 표로 모두 탐색할 수 있습니다.</p>
 </details>
@@ -388,6 +409,7 @@ n6 입력0을 9로 변경</code></pre></div>
 <table><thead><tr><th scope="col">측정 구간</th><th scope="col">조작과 기대</th><th scope="col">남길 값</th></tr></thead><tbody>
 <tr><th scope="row">초기 로딩</th><td data-label="조작과 기대">실행 명령부터 첫 화면, 목록 사용 가능까지 따로 잽니다. 검색과 다음 페이지가 동작해야 합니다.</td><td data-label="남길 값">DB 크기, 등록 행 수, 첫 화면 시간, 목록 시간</td></tr>
 <tr><th scope="row">전환·편집</th><td data-label="조작과 기대">옵션이 다른 5행을 차례로 열고 가장 깊은 호출을 펼칩니다. 조건을 바꿔 <strong>검토 → 변경 적용</strong>을 누릅니다.</td><td data-label="남길 값">전환·펼치기·검토의 보통/최장 시간, 글자 깨짐, 끊김</td></tr>
+<tr><th scope="row">TB 수집</th><td data-label="조작과 기대">같은 폴더로 최초 수집 후 <strong>변경분 반영</strong>을 누르고, 다음 실제 소스 개정 후 한 번 더 비교합니다.</td><td data-label="남길 값">각 경과 시간, 재사용 수, 읽기 오류, 성능 상세에서 가장 긴 단계와 파일 크기, DB 증가량</td></tr>
 <tr><th scope="row">백그라운드</th><td data-label="조작과 기대">필요한 수집·추출 중 다른 탭에서 스크롤과 선택을 시험합니다.</td><td data-label="남길 값">응답이 멎은 시간, 진행 표시, 오류 문구</td></tr>
 <tr><th scope="row">실패 복귀</th><td data-label="조작과 기대">과거 실패를 열고 회차·표본·동작 위치를 차례로 선택합니다.</td><td data-label="남길 값">선택부터 원본이 보일 때까지 시간, 잘못 열린 위치</td></tr>
 <tr><th scope="row">메모리</th><td data-label="조작과 기대">가능하면 같은 셸에서 <code>/usr/bin/time -v python -B -m theseus desktop --db &quot;$WORK_DB&quot;</code>로 시작해 사용 후 정상 종료합니다.</td><td data-label="남길 값">최대 RSS와 동시 탭 수, 원격 화면 체감</td></tr></tbody></table>

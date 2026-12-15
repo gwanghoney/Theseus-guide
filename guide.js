@@ -55,19 +55,21 @@ window.addEventListener("resize", locate);
 document.addEventListener("toggle", locate, true);
 locate();
 
-all(".copy").forEach(button => {
+all(".copy, #quick-copy").forEach(button => {
   button.hidden = false;
-  const code = button.closest(".snippet").querySelector("code");
+  const label = button.textContent;
+  const code = button.id === "quick-copy" ? one("#launch pre code") : button.closest(".snippet").querySelector("code");
   button.onclick = async () => {
     try {
       await navigator.clipboard.writeText(code.textContent);
       button.textContent = "복사됨";
     } catch (_) {
+      code.scrollIntoView({block: "center"});
       const selected = window.getSelection();
       selected.selectAllChildren(code);
       button.textContent = "선택됨 · Ctrl+C";
     }
-    setTimeout(() => { button.textContent = "복사"; }, 2600);
+    setTimeout(() => { button.textContent = label; }, 2600);
   };
 });
 
