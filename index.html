@@ -62,15 +62,17 @@
       <div>
         <span class="eyebrow">PHASE 4 &nbsp; / &nbsp; 시작 가이드</span>
         <h1>실제 TB로<br>DB 만들기</h1>
-        <p>실제 컴파일에 쓴 파일 목록과 작업 디렉터리만 준비하세요. AI나 GUI 없이 원본 TB를 읽어 SQLite DB에 저장하고, 어떤 class와 task를 찾았는지 확인할 수 있습니다.
+        <p><strong>컴파일 작업 폴더</strong>는 기존 TB를 빌드할 때 컴파일러를 실행한 위치입니다.</p>
+<p><strong>컴파일 파일 목록</strong>은 그때 컴파일 명령의 <code>-f</code> 또는 <code>-F</code> 바로 뒤에 적힌 파일 하나입니다.</p>
+<p>기존 빌드 로그에서 두 경로를 찾아보세요. 다시 컴파일하거나 AI에 연결할 필요 없이 원본 TB를 읽어 DB를 만듭니다.
 </p>
         <div class="routes">
-          <a class="primary" href="#terminal">터미널에서 파싱하기 <span aria-hidden="true">→</span></a>
+          <a class="primary" href="#terminal">입력할 경로 찾기 <span aria-hidden="true">→</span></a>
           <a href="#install">설치 확인</a>
         </div>
       </div>
       <div class="preview">
-        <a class="zoom" href="intake.png" aria-label="수집 화면 크게 보기"><img width="1080" height="512" src="intake.png" alt="컴파일 파일 목록, 작업 디렉터리와 빌드 대상을 입력하는 화면"></a>
+        <a class="zoom" href="intake.png" aria-label="수집 화면 크게 보기"><img width="1280" height="800" src="intake.png" alt="컴파일 파일 목록, 작업 폴더와 빌드를 선택하고 경로를 확인하는 화면"></a>
         <div><span>GUI 화면</span><button aria-pressed="true" data-image="intake.png">TB 수집</button><button aria-pressed="false" data-image="testcase.png">한 줄 분석</button></div>
       </div>
     </div>
@@ -88,37 +90,58 @@ cd "$HOME/theseus-x11/Theseus-main"</code></pre></div>
 <p>이미 압축을 풀었다면 <code>theseus</code>와 <code>examples</code>가 보이는 폴더에서 여기부터 실행합니다. 별도 전달용 ZIP은 최상위 폴더 이름이 <code>Theseus</code>일 수 있습니다.</p>
 <div class="snippet"><div><span>터미널</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>python -B -m theseus --version
 python -B -m theseus desktop --help</code></pre></div>
-<p><strong>확인할 것</strong>  버전은 <code>0.49.0rc3</code>입니다. 이전 rc3와 번호가 같으므로 도움말에 <code>--safe-display</code>, <code>--diagnose</code>, <code>--no-restore</code>가 있는지 보세요. 없으면 최신 main을 푼 폴더로 이동하세요. Python 3.7.6 이상이면 기본 정적 파싱을 할 수 있습니다. GUI를 열 때는 Tk가 필요합니다.</p>
+<p><strong>확인할 것</strong>  버전은 <code>0.49.0rc3</code>입니다. 이전 rc3와 번호가 같으므로 도움말에 <code>--tb-config</code>가 있는지 확인하세요. 없으면 <code>tb-input.json</code>이 든 새 ZIP을 별도 폴더에 풀어 사용하세요. Python 3.7.6 이상이면 기본 정적 파싱을 할 수 있습니다. GUI를 열 때는 Tk가 필요합니다.</p>
 </div>
 <div class="step" id="terminal"><h3><span>2</span>실제 TB로 DB 만들기</h3>
-<p><strong>TESTCASE 목록은 나중에 넣어도 됩니다.</strong> HPC에서 <code>Theseus-main</code> 폴더로 이동하고 아래 명령을 같은 Bash 터미널에서 실행하세요. 이 과정에는 Tk 창, 사내 AI, 시뮬레이터가 필요 없습니다.</p>
-<p><strong>경로 두 곳을 바꾸세요.</strong> <code>BUILD_DIR</code>에는 컴파일 명령을 실행한 디렉터리, <code>FILELIST</code>에는 그 명령에 넣은 파일 목록의 절대 경로를 적습니다. <code>SUBJECT</code>는 DB 안에서 이 빌드를 구분할 이름입니다. DB는 원본 TB와 빌드 입력 폴더 밖에 둡니다.</p>
-<div class="snippet"><div><span>터미널</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>BUILD_DIR="/실제/컴파일/작업폴더"
-FILELIST="/실제/파일목록/tb.f"
-SUBJECT="my_tb"
-WORK_DB="$HOME/theseus-work/first-tb.sqlite"
-mkdir -p "$HOME/theseus-work"</code></pre></div>
-<p><strong>컴파일 명령을 한 번 확인하세요.</strong> 아래 수집 명령은 <code>-f</code> 기준입니다. 필요한 옵션은 <code>--db &quot;$WORK_DB&quot;</code> <strong>앞에</strong> 넣습니다.</p>
-<table><thead><tr><th scope="col">실제 컴파일 입력</th><th scope="col">수집 명령에서 바꿀 것</th></tr></thead><tbody>
-<tr><th scope="row"><code>-f</code>로 파일 목록을 읽음</th><td data-label="수집 명령에서 바꿀 것">그대로 실행합니다. 상대 경로는 <code>BUILD_DIR</code> 기준입니다.</td></tr>
-<tr><th scope="row"><code>-F</code>로 파일 목록을 읽음</th><td data-label="수집 명령에서 바꿀 것"><code>--list-relative</code>를 추가합니다. 상대 경로는 목록 파일이 있는 폴더 기준입니다.</td></tr>
-<tr><th scope="row">목록 안에 <code>$TB_ROOT</code>가 있음</th><td data-label="수집 명령에서 바꿀 것"><code>--var &quot;TB_ROOT=$TB_ROOT&quot;</code>를 추가합니다. 먼저 실제 경로가 해당 변수에 설정돼 있는지 확인하세요. 변수마다 한 번씩 지정합니다.</td></tr>
-<tr><th scope="row">명령행에 별도 소스, include, define이 있음</th><td data-label="수집 명령에서 바꿀 것">파일 목록만으로는 누락될 수 있습니다. 실행 파일 이름부터 시작하는 실제 컴파일 인자 배열을 JSON으로 준비하고 <code>FILELIST</code>에 그 경로를 지정한 뒤 <code>--argv-json</code>을 사용합니다.</td></tr></tbody></table>
-<p><strong>수집을 실행합니다.</strong> 새 DB가 자동으로 만들어집니다. 파일이 많아도 터미널에 전부 찍히지 않도록 상세 결과는 별도 파일에 저장합니다. 작업 중에는 터미널이 조용할 수 있습니다.</p>
-<div class="snippet"><div><span>터미널</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>REPORT=$(mktemp "$HOME/theseus-work/collect.XXXXXX")
-echo "$REPORT"
-python -B -m theseus collect-filelist "$FILELIST" --workdir "$BUILD_DIR" \
-  --subject "$SUBJECT" --origin external --db "$WORK_DB" &gt;"$REPORT"</code></pre></div>
+<p><strong>평소 make나 run.sh만 실행한다면</strong> 이전 빌드 로그나 스크립트에서 <code>vcs</code>, <code>vlogan</code>, <code>xrun</code>, <code>vlog</code>처럼 실제로 소스를 컴파일한 줄을 찾으세요. <code>make -f Makefile</code>의 <code>-f</code>는 Makefile을 고르는 옵션입니다. 여기서는 그 안에서 호출한 컴파일러의 명령이 필요합니다.</p>
+<p><strong>로그가 다음과 같다면</strong> 아래 표처럼 선택하세요. 이 두 줄은 로그를 읽는 예시이므로 실행할 필요가 없습니다.</p>
+<div class="snippet"><div><span>텍스트</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>cd /chip/sim
+vcs -f ../lists/tb.f</code></pre></div>
+<table><thead><tr><th scope="col">수집 화면</th><th scope="col">선택할 값</th><th scope="col">찾는 법</th></tr></thead><tbody>
+<tr><th scope="row"><strong>컴파일 작업 폴더 → 폴더 찾기</strong></th><td data-label="선택할 값"><code>/chip/sim</code></td><td data-label="찾는 법">컴파일 직전 <code>cd</code>로 이동한 곳입니다.</td></tr>
+<tr><th scope="row"><strong>컴파일 파일 목록 → 파일 찾기</strong></th><td data-label="선택할 값"><code>/chip/lists/tb.f</code></td><td data-label="찾는 법"><code>-f</code> 뒤의 <code>../lists/tb.f</code>입니다.</td></tr>
+<tr><th scope="row"><strong>입력 방식</strong></th><td data-label="선택할 값"><code>-f  작업 폴더 기준</code></td><td data-label="찾는 법">대문자 <code>-F</code>였다면 <code>-F  목록 위치 기준</code>을 고릅니다.</td></tr></tbody></table>
+<p><code>..</code>는 한 폴더 위입니다. <code>/chip/sim</code>에서 <code>/chip</code>으로 올라간 뒤 <code>lists</code> 안의 <code>tb.f</code>를 고르면 됩니다. 직접 입력할 때는 <code>../lists/tb.f</code>를 그대로 붙여 넣어도 됩니다.</p>
+<p><strong>맞는 파일인지 확인하려면</strong> 텍스트 편집기로 열어 보세요. 컴파일할 <code>.sv</code>, <code>.v</code> 소스 경로나 <code>+incdir+</code>, <code>+define+</code>, 하위 <code>-f</code> 목록 등이 보입니다. 파일 이름은 <code>.f</code>, <code>.fl</code>, <code>.list</code> 등 다양합니다. TESTCASE 목록이나 빌드 로그 자체를 고르지 마세요.</p>
+<p><strong>왜 폴더도 필요한가요?</strong> 목록에 <code>src/top.sv</code>라고만 적혀 있으면 Theseus는 <code>-f</code>일 때 <code>/chip/sim/src/top.sv</code>를, <code>-F</code>일 때 <code>/chip/lists/src/top.sv</code>를 찾습니다. 작업 폴더가 불분명하면 빌드 담당자에게 “컴파일러를 실행한 위치(<code>pwd</code>)와 컴파일 명령 한 줄을 알려주세요”라고 요청하세요.</p>
+<p><strong>GUI에서 시작하려면</strong> 설치 폴더에서 아래 명령을 실행하세요. JSON을 미리 고칠 필요가 없습니다. VNC 창이 자주 꺼졌다면 명령 끝에 <code>--safe-display --diagnose</code>를 붙이세요.</p>
+<div class="snippet"><div><span>터미널</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>python -B -m theseus desktop --tb-config tb-input.json</code></pre></div>
+<ol><li>위 표대로 폴더와 파일을 고르고 <strong>입력 방식</strong>을 맞춥니다. <strong>빌드 이름</strong>에는 IP와 빌드 구성을 알아보기 쉽게 적으세요. <strong>현재 DB</strong>는 TB와 빌드 입력 폴더 밖에 있어야 합니다.</li><li><strong>경로 확인</strong>을 눌러 소스 개수와 처음 몇 개의 경로가 쓰려는 TB와 맞는지 봅니다. 여기까지는 DB에 쓰지 않습니다.</li><li><strong>설정 저장 → 수집 시작</strong>을 누릅니다. 결과에 수집한 파일 수와 class, task가 보이면 아래의 <strong>DB에 저장된 내용 확인하기</strong>로 이동하세요.</li></ol>
+<p><strong>파일 목록이 없거나 여러 개라면</strong> 컴파일러에 전달된 인자를 차례대로 별도 JSON 파일에 저장할 수 있습니다. 예를 들어 <code>vcs -sverilog ../tb/top.sv</code>라면 <code>~/theseus-input/args.json</code>에 <code>[&quot;vcs&quot;, &quot;-sverilog&quot;, &quot;../tb/top.sv&quot;]</code>를 적습니다. <strong>파일 찾기</strong>에서 이 파일을 고르고 <strong>입력 방식</strong>은 <code>argv</code>를 선택합니다. DB는 이 입력 폴더 밖에 두세요. 예를 들어 <code>~/theseus-work/first-tb.sqlite</code>를 사용합니다.</p>
+<p><strong>터미널만 쓰려면</strong> 설치 폴더의 <code>tb-input.json</code>을 작업 폴더로 한 번 복사하고, 복사본에 실제 값을 채우세요. GUI에서 <strong>설정 저장</strong>으로 만든 파일이 있으면 그대로 사용합니다.</p>
+<div class="snippet"><div><span>터미널</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>mkdir -p "$HOME/theseus-work"
+CFG="$HOME/theseus-work/tb-input.json"
+cp -n tb-input.json "$CFG"
+vi "$CFG"</code></pre></div>
+<div class="snippet"><div><span>JSON 설정</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>{
+  "format": "theseus.tb-input/v1",
+  "workdir": "/chip/sim",
+  "filelist": "/chip/lists/tb.f",
+  "mode": "f",
+  "subject": "my_tb",
+  "db": "~/theseus-work/first-tb.sqlite",
+  "vars": {},
+  "encoding": "utf-8",
+  "origin": "external"
+}</code></pre></div>
+<ul><li><code>workdir</code>은 컴파일 작업 폴더, <code>filelist</code>는 컴파일 파일 목록, <code>mode</code>는 입력 방식입니다. <code>subject</code>는 빌드 이름, <code>db</code>는 저장할 SQLite 파일입니다. 상대 경로를 쓰면 <code>filelist</code>는 <code>workdir</code>에서, <code>workdir</code>과 <code>db</code>는 설정 파일이 있는 폴더에서 찾습니다.</li><li>목록 안에 <code>$TB_ROOT</code>가 나오면 <code>&quot;vars&quot;: {&quot;TB_ROOT&quot;: &quot;/chip/tb&quot;}</code>처럼 실제 절대 경로를 지정하세요. 셸의 환경 변수를 자동으로 읽지 않습니다. CP949 파일은 <code>&quot;encoding&quot;: &quot;cp949&quot;</code>로 바꿉니다.</li><li>컴파일 명령에 소스나 include, define을 직접 추가했다면 목록만 읽을 때 입력이 빠질 수 있습니다. 위의 <code>args.json</code>처럼 실제 인자 전체를 저장하고 <code>mode</code>를 <code>argv</code>로 설정한 뒤 <code>filelist</code>에는 그 JSON 경로를 넣으세요.</li></ul>
+<p><strong>먼저 경로만 확인합니다.</strong> 같은 Bash 터미널에서 실행하세요. DB를 열지 않고 목록을 해석해 소스·include 경로가 존재하는지 확인합니다. <code>valid</code>가 <code>false</code>이면 <code>details</code>의 파일명과 줄 번호를 보고 설정을 고치세요. <code>true</code>여도 소스 내부의 include 해석이나 컴파일 성공을 뜻하지 않습니다.</p>
+<div class="snippet"><div><span>터미널</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>python -B -m theseus collect-tb "$CFG" --preview</code></pre></div>
+<p><strong>이제 수집합니다.</strong> GUI로 수집을 마쳤다면 이 명령은 생략하세요. 같은 설정으로 다시 실행하면 기존 수집 정보를 재사용합니다.</p>
+<div class="snippet"><div><span>터미널</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>python -B -m theseus collect-tb "$CFG"</code></pre></div>
+<p>결과에서 <code>db</code>, <code>file_count</code>, <code>declarations</code>를 확인합니다. <code>parse_status</code>가 <code>partial</code>이면 <code>issues</code>에 나온 미해석 입력을 먼저 보세요. DB와 설정, 결과에는 사내 경로와 소스 정보가 포함될 수 있으므로 사내에 보관하세요.</p>
 <a class="next" href="#unlinked">파일 수가 0이거나 partial일 때 →</a>
 </div>
 <div class="step" id="inspect"><h3><span>3</span>DB에 저장된 내용 확인하기</h3>
-<p><strong>먼저 DB를 다시 읽습니다.</strong> 수집이 끝난 터미널에서 실행하세요. <code>.sqlite</code> 파일이 생겼더라도 아래 목록이 비어 있으면 수집 성공을 확인할 수 없습니다. 기존 DB라면 <code>WORK_DB</code>에 실제 DB 경로를 지정하고 빌드 이름을 모를 때는 <code>--test &quot;$SUBJECT&quot;</code>를 빼세요.</p>
-<div class="snippet"><div><span>터미널</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>python -B -m theseus intakes --db "$WORK_DB" --test "$SUBJECT"</code></pre></div>
+<p><strong>먼저 DB를 다시 읽습니다.</strong> 아래 두 변수에는 실제 설정의 <code>db</code>와 <code>subject</code>를 넣으세요. 파일이 생겼더라도 목록이 비어 있으면 수집 성공을 확인할 수 없습니다. 기존 DB에서 빌드 이름을 모르면 <code>--test &quot;$SUBJECT&quot;</code>를 빼세요.</p>
+<div class="snippet"><div><span>터미널</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>WORK_DB="$HOME/theseus-work/first-tb.sqlite"
+SUBJECT="my_tb"
+python -B -m theseus intakes --db "$WORK_DB" --test "$SUBJECT"</code></pre></div>
 <table><thead><tr><th scope="col">출력 항목</th><th scope="col">확인할 것</th></tr></thead><tbody>
-<tr><th scope="row"><code>intake_digest</code></th><td data-label="확인할 것">수집본 고유값입니다. 아래 조회에 사용할 값 하나를 복사하세요. 같은 빌드 이름으로 여러 번 수집했다면 <code>less &quot;$REPORT&quot;</code>에서 <code>intake_digest</code>를 검색해 방금 저장한 값을 확인합니다.</td></tr>
+<tr><th scope="row"><code>intake_digest</code></th><td data-label="확인할 것">수집본 고유값입니다. 같은 빌드를 여러 번 수집했다면 방금 <code>collect-tb</code>가 출력한 값이나 GUI 결과의 <strong>수집본</strong>과 일치하는 값을 복사하세요.</td></tr>
 <tr><th scope="row"><code>file_count</code></th><td data-label="확인할 것">실제로 읽은 파일 수입니다. 0보다 크고 필요한 파일이 포함됐는지 확인합니다.</td></tr>
 <tr><th scope="row"><code>entity_count</code></th><td data-label="확인할 것">소스에서 찾은 선언·호출 등 정적 분석 항목 수입니다.</td></tr>
-<tr><th scope="row"><code>unknown_count</code></th><td data-label="확인할 것">해석을 마치지 못한 항목 수입니다. <code>less &quot;$REPORT&quot;</code>에서 <code>parse_status</code>와 <code>issues</code>도 확인합니다. <code>partial</code>이면 빠진 입력부터 점검하세요.</td></tr></tbody></table>
+<tr><th scope="row"><code>unknown_count</code></th><td data-label="확인할 것">해석을 마치지 못한 항목 수입니다. <code>collect-tb</code> 출력의 <code>parse_status</code>와 <code>issues</code>도 확인합니다. <code>partial</code>이면 빠진 입력부터 점검하세요.</td></tr></tbody></table>
 <p><strong>class와 task를 조회합니다.</strong> 첫 줄에 복사한 <code>intake_digest</code>를 넣으세요. 같은 DB에 다른 빌드가 있어도 선택한 수집본에서 각각 최대 5개만 읽습니다.</p>
 <div class="snippet"><div><span>터미널</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>INTAKE="여기에_intake_digest_값"
 python -B -m theseus entities "$INTAKE" --db "$WORK_DB" --kind class --limit 5
@@ -153,20 +176,11 @@ python -B -m theseus extract-flows --db "$WORK_DB" --testcase "$TESTCASE"</code>
 <div class="next"><a href="#intent">원본과 대조하기 →</a><a href="#unlinked">연결이 안 될 때 →</a><a href="#checker">검사가 안 보일 때 →</a></div>
 </details>
 <details id="collect"><summary>GUI에서 직접 수집하기</summary>
-<p><strong>터미널에서 이미 수집했다면 이 단계는 생략하세요.</strong> VNC 터미널에서 설치 폴더로 이동해 새 작업 DB를 엽니다.</p>
-<div class="snippet"><div><span>터미널</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>mkdir -p "$HOME/theseus-work"
-python -B -m theseus desktop --db "$HOME/theseus-work/first-tb.sqlite"</code></pre></div>
-<p><strong>Theseus → TB 수집 · 변경분 반영 → 컴파일 파일 목록 열기</strong>를 누릅니다. 같은 빌드에서 가져온 값으로 아래 칸을 채우세요.</p>
-<figure><a class="zoom" href="intake.png" aria-label="컴파일 입력 수집 크게 보기"><img loading="lazy" src="intake.png" width="1080" height="512" alt="컴파일 입력 수집 화면. 경로와 빌드 이름은 예시이며 실제 컴파일에 쓴 값으로 바꿉니다"></a><figcaption>컴파일 입력 수집 화면. 경로와 빌드 이름은 예시이며 실제 컴파일에 쓴 값으로 바꿉니다 · 클릭해서 확대</figcaption></figure>
-<table><thead><tr><th scope="col">화면의 입력란</th><th scope="col">넣을 값</th></tr></thead><tbody>
-<tr><th scope="row">컴파일 filelist / argv JSON</th><td data-label="넣을 값">실제 컴파일에 쓴 파일을 선택합니다. 예를 들어 <code>/work/build/tb.f</code>입니다.</td></tr>
-<tr><th scope="row">컴파일 작업 디렉터리</th><td data-label="넣을 값">컴파일을 시작한 경로입니다. 파일 목록이 있는 폴더와 다를 수 있습니다.</td></tr>
-<tr><th scope="row">빌드 대상 이름</th><td data-label="넣을 값">나중에 구분할 이름을 입력합니다. 예를 들어 <code>dma_tb_debug</code>입니다.</td></tr>
-<tr><th scope="row">입력 방식</th><td data-label="넣을 값">명령이 <code>-f tb.f</code>였다면 <code>f</code>, <code>-F tb.f</code>였다면 대문자 <code>F</code>를 선택합니다.</td></tr>
-<tr><th scope="row">자료 출처</th><td data-label="넣을 값">실제 사내 자료는 <code>external</code>을 선택합니다.</td></tr>
-<tr><th scope="row">경로 변수</th><td data-label="넣을 값">파일 안에 <code>$TB_ROOT</code>가 있다면 <code>TB_ROOT=/work/tb</code>처럼 실제 값을 한 줄에 하나씩 적습니다. 없으면 비웁니다.</td></tr></tbody></table>
-<p><strong>선택한 작업 실행</strong>을 누르고 아래 <strong>작업</strong>에서 완료를 확인합니다. <strong>Theseus → 작업 상세 · 산출물</strong>에서 소스 파일 수를 봅니다. 0개이거나 <code>partial</code>이면 ‘파일이나 테스트가 안 보여요’를 먼저 확인하세요.</p>
-<p>완료 후 <strong>Theseus → TESTCASE 한 줄 분석</strong>으로 이동합니다. 등록 행을 분석하기 전에는 수집된 소스가 있어도 왼쪽 TESTCASE 목록이 비어 있을 수 있습니다.</p>
+<p>VNC 터미널에서 설치 폴더로 이동합니다. 아래 명령은 설정의 DB를 열고 수집 화면에서 시작합니다. 기존 작업공간이라면 첫 화면의 <strong>TB 수집</strong> 또는 <strong>Theseus → TB 수집 · 변경분 반영</strong>을 누르세요.</p>
+<div class="snippet"><div><span>터미널</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>python -B -m theseus desktop --tb-config tb-input.json</code></pre></div>
+<figure><a class="zoom" href="intake.png" aria-label="컴파일 입력 수집 크게 보기"><img loading="lazy" src="intake.png" width="1280" height="800" alt="TB 수집 화면. 실제 컴파일 작업 폴더와 파일 목록을 찾아 선택합니다"></a><figcaption>TB 수집 화면. 실제 컴파일 작업 폴더와 파일 목록을 찾아 선택합니다 · 클릭해서 확대</figcaption></figure>
+<ol><li><strong>현재 DB</strong>를 확인합니다. <strong>폴더 찾기</strong>에서 컴파일러를 실행한 폴더, <strong>파일 찾기</strong>에서 해당 명령의 <code>-f</code> 또는 <code>-F</code> 뒤에 적힌 파일을 선택합니다. 입력칸에 직접 붙여 넣어도 됩니다.</li><li><strong>입력 방식</strong>과 <strong>빌드 이름</strong>을 확인합니다. 경로 변수가 있으면 <strong>경로 변수 · 인코딩 · 자료 출처</strong>를 펼쳐 <code>TB_ROOT=/chip/tb</code>처럼 한 줄에 하나씩 넣습니다. 실제 TB는 <code>external</code>입니다.</li><li><strong>경로 확인</strong>을 누릅니다. 소스 개수와 앞쪽 경로가 실제 빌드와 맞는지 확인합니다. 찾지 못한 경로나 변수가 있으면 고친 뒤 다시 확인합니다.</li><li><strong>설정 저장</strong>으로 작업 폴더에 JSON을 보관합니다. <strong>수집 시작</strong>을 누르면 현재 DB에 백그라운드로 수집합니다. 결과 영역에서 파일 수, 분석 항목 수, 미해석 수와 수집한 class·task 이름 및 원본 위치를 봅니다. 자세한 작업 상태는 <strong>Theseus → 작업 상세 · 산출물</strong>에서 확인합니다.</li><li><strong>TESTCASE 한 줄 분석</strong>을 누르고 옵션을 포함한 등록 원문을 넣습니다. 등록 행을 분석하기 전에는 DB에 소스가 들어 있어도 TESTCASE 목록이 비어 있을 수 있습니다.</li></ol>
+<p><strong>다음 실행</strong>에는 <code>desktop --tb-config</code> 뒤에 저장한 설정 경로를 넣으세요. 실행 중 <strong>설정 열기</strong>는 입력만 불러오며 상단 <strong>현재 DB</strong>가 수집 대상입니다. 같은 DB의 <strong>저장한 입력 → 불러오기</strong>는 이전 경로를 편집할 때, <strong>변경분 반영</strong>은 선택한 저장 입력 그대로 다시 수집할 때 사용합니다.</p>
 <a class="next" href="#unlinked">파일 수가 0이거나 partial일 때 →</a>
 </details>
 <details id="database"><summary>기존 DB 사본 열기</summary>
@@ -240,9 +254,9 @@ python -B -m theseus display-info --safe-display</code></pre></div>
 <tr><th scope="row"><code>No module named theseus</code> 또는 옵션 인식 실패</th><td data-label="먼저 해 볼 일">새 ZIP의 <code>Theseus-main</code> 안으로 이동해 <code>python -B -m theseus desktop --help</code>를 확인합니다. 이전 폴더나 다른 Python이 선택되지 않았는지 봅니다.</td></tr>
 <tr><th scope="row">Tk 창을 열 수 없거나 <code>no display name</code></th><td data-label="먼저 해 볼 일">VNC 안에서 터미널을 열고 <code>python -B -m theseus display-info</code>를 실행합니다. <code>_tkinter</code>가 없으면 Tk를 포함한 사내 Python 환경을 선택하세요.</td></tr>
 <tr><th scope="row">전에 보던 목록이 비었어요</th><td data-label="먼저 해 볼 일"><code>--db</code>가 이전 파일과 같은 절대 경로인지 확인하세요. 새 DB라면 먼저 수집하고 TESTCASE를 분석합니다.</td></tr>
-<tr><th scope="row"><code>no recognized source inputs</code> 또는 <code>intakes</code> 결과가 <code>[]</code></th><td data-label="먼저 해 볼 일"><code>less &quot;$REPORT&quot;</code>로 방금 기록한 보고서를 열어 <code>issues</code>를 찾습니다. <code>FILELIST</code>가 실제 소스 목록인지, <code>BUILD_DIR</code>와 변수 값이 맞는지 확인합니다. 기존 DB에서 조회만 했다면 <code>--test</code> 필터를 빼고 확인하세요.</td></tr>
-<tr><th scope="row">파일 수가 0이거나 <code>partial</code></th><td data-label="먼저 해 볼 일"><code>-f</code>는 컴파일 작업 디렉터리, <code>-F</code>는 목록 파일 위치가 기준입니다. 빠진 경로 변수와 include, 읽기 권한을 확인합니다. CP949 입력은 CLI 수집 명령에 <code>--encoding cp949</code>를 붙입니다.</td></tr>
-<tr><th scope="row">명령행의 소스나 define이 빠졌어요</th><td data-label="먼저 해 볼 일">실제 컴파일 인자 배열을 JSON으로 준비해 파일 입력을 바꾸고 <code>argv</code>를 선택합니다. CLI에서는 그 JSON 경로와 <code>--argv-json</code>을 사용합니다.</td></tr>
+<tr><th scope="row"><code>no recognized source inputs</code> 또는 <code>intakes</code> 결과가 <code>[]</code></th><td data-label="먼저 해 볼 일"><strong>경로 확인</strong>이나 <code>collect-tb</code>의 <code>--preview</code>를 실행하세요. <code>filelist</code>가 실제 소스 목록인지, <code>workdir</code>와 변수 값이 맞는지 확인합니다. 기존 DB에서 조회만 했다면 <code>--test</code> 필터를 빼고 확인하세요.</td></tr>
+<tr><th scope="row">파일 수가 0이거나 <code>partial</code></th><td data-label="먼저 해 볼 일"><code>-f</code>는 컴파일 작업 폴더, <code>-F</code>는 목록 파일 위치가 기준입니다. 빠진 경로 변수와 include, 읽기 권한을 확인합니다. CP949 입력은 인코딩을 <code>cp949</code>로 바꿉니다.</td></tr>
+<tr><th scope="row">명령행의 소스나 define이 빠졌어요</th><td data-label="먼저 해 볼 일">실제 컴파일 인자 배열을 JSON으로 준비해 파일 입력을 바꾸고 <code>argv</code>를 선택합니다. 기존 <code>collect-filelist</code> 명령을 쓰는 경우 그 JSON 경로와 <code>--argv-json</code>을 사용합니다.</td></tr>
 <tr><th scope="row">미연결 또는 <code>linked=0</code></th><td data-label="먼저 해 볼 일">TESTCASE 별칭과 실제 <code>+UVM_TESTNAME</code> 클래스가 맞는지, 해당 클래스가 그 빌드에 포함됐는지 확인합니다. 필요하면 실제 클래스명을 별도 한 줄로 검색합니다.</td></tr>
 <tr><th scope="row">복수 후보</th><td data-label="먼저 해 볼 일">해당 행의 <strong>수집본</strong>에서 빌드 대상과 입력 경로를 대조하고 <strong>이 행에 적용</strong>을 누릅니다. 근거가 없으면 미확인으로 둡니다.</td></tr>
 <tr><th scope="row">실행 결과가 없어요</th><td data-label="먼저 해 볼 일">파싱만으로 판정이 생기지 않습니다. <strong>결과 → 실행 · 이슈 → 결과 가져오기</strong>에서 DV 오너에게 받은 해당 생성본의 결과를 엽니다.</td></tr></tbody></table>
