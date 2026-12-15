@@ -172,7 +172,7 @@ input{flex:1;min-width:0;border:0;font-size:17px;padding:5px;background:var(--bg
   tbody td{border:0;padding:8px 14px}
   tbody td:last-child{padding-bottom:14px}
   td::before{display:block;content:attr(data-label);font-size:12px;color:var(--teal);font-weight:650}
-  pre{padding:13px 14px}
+  pre{padding:13px 14px;white-space:pre-wrap;overflow-wrap:anywhere}
   pre code{font-size:13px}
 }
 @media(max-width:385px){.version{display:none}.shortcuts a{padding:9px}}
