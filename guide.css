@@ -71,7 +71,7 @@ h3{font-size:21px;margin:32px 0 12px}
 .step h3 span{display:grid;place-items:center;min-width:30px;height:30px;border-radius:50%;background:var(--tint);color:var(--brand);font:700 15px/1 ui-monospace,monospace}
 .step+.step{margin-top:34px;border-top:1px solid var(--line)}
 .group{margin:40px 0 18px}
-:is(#terminal,#inspect,#collect,#unlinked) th:first-child{width:28%}
+:is(#filelist,#inspect,#collect,#unlinked) th:first-child{width:28%}
 .next{font-size:14px;margin:12px 0}
 details{border:1px solid var(--line);border-radius:12px;margin:10px 0;padding:0 22px}
 summary{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;color:var(--ink);font-weight:650;list-style:none;padding:14px 0}
@@ -155,7 +155,7 @@ input{flex:1;min-width:0;border:0;font-size:17px;padding:5px;background:var(--bg
   .primary{padding:9px 13px;gap:10px}
   details{padding:0 14px}
   nav a{padding-block:10px}
-  :is(#terminal,#inspect,#collect,#unlinked) th:first-child{width:100%}
+  :is(#filelist,#inspect,#collect,#unlinked) th:first-child{width:100%}
   section h2{font-size:24px}
   h3{font-size:19px}
   section{margin-top:42px}
