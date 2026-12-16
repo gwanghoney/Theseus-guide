@@ -87,6 +87,10 @@ summary:hover,details[open]>summary{color:var(--brand)}
 details[open]{padding-bottom:8px;box-shadow:var(--shadow)}
 details[open]>summary{border-bottom:1px solid var(--line)}
 details[open]>summary::after{content:"−"}
+.photos,.bundle details{border:0;padding:0;box-shadow:none}
+.photos summary{font-size:15px;color:var(--brand);padding:10px 0}
+.bundle details+details{border-top:1px solid var(--line);border-radius:0}
+#qt-version pre code{white-space:pre-wrap;overflow-wrap:anywhere}
 section :is(tr,li,p,pre):target{background-color:var(--tint);color:var(--ink);outline:2px solid var(--brand);outline-offset:1px}
 p{margin:14px 0}
 section a:not(.zoom){text-decoration:underline;text-underline-offset:3px}
