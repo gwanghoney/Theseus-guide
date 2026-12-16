@@ -7,8 +7,10 @@ root.classList.add("js");
 let dark = matchMedia("(prefers-color-scheme: dark)").matches;
 try { dark = (localStorage.getItem("theseus-theme") || (dark ? "dark" : "light")) === "dark"; } catch (_) {}
 root.classList.toggle("dark", dark);
+one("#theme").setAttribute("aria-pressed", String(dark));
 one("#theme").onclick = () => {
   const now = root.classList.toggle("dark");
+  one("#theme").setAttribute("aria-pressed", String(now));
   try { localStorage.setItem("theseus-theme", now ? "dark" : "light"); } catch (_) {}
 };
 one("#print").onclick = () => window.print();
@@ -108,20 +110,31 @@ all("dialog").forEach(dialog => {
 });
 
 // Search only this page. Each result points to its matching paragraph or row.
-const entries = all("section h2,section h3,section summary,section p,section li,section tbody tr,section pre").map((el, i) => {
+function paragraphId(topic, text) {
+  // Keep links stable when unrelated paragraphs move or are inserted.
+  let hash = 2166136261;
+  for (let i = 0; i < text.length; ++i) hash = Math.imul(hash ^ text.charCodeAt(i), 16777619);
+  const base = topic + "-p-" + (hash >>> 0).toString(36);
+  let id = base;
+  for (let n = 2; document.getElementById(id); ++n) id = base + "-" + n;
+  return id;
+}
+const entries = all("section h2,section h3,section summary,section p,section li,section tbody tr,section pre").map(el => {
   const section = el.closest("section");
   const topic = el.closest("#start details, .step") || section;
   const title = topic.querySelector("h2,h3,summary").lastChild.textContent;
   const heading = el.tagName === "H2" || (el.parentElement === topic && el.matches("h3,summary"));
-  if (!el.id && !heading) el.id = section.id + "-item-" + i;
   const label = el.tagName === "TR" ? Array.from(el.cells, c => c.textContent).join(" · ") : el.textContent;
   const text = label.replace(/\s+/g, " ").trim();
+  if (!el.id && !heading) el.id = paragraphId(topic.id || section.id, text);
   return {id: el.id || topic.id, text, title, heading, key: text.toLowerCase()};
 });
 // Open the matching instructions for links from the sidebar, search or another site.
 function reveal() {
-  const target = document.getElementById(location.hash.slice(1));
+  const id = location.hash.slice(1);
+  let target = document.getElementById(id) || document.getElementById(id.replace(/-item-\d+$/, ""));
   if (!target) return;
+  if (target.dataset.topic) target = document.getElementById(target.dataset.topic);
   const content = target.matches("main section:not(#start)") ? target.querySelector("details") : target;
   for (let el = content; el; el = el.parentElement) {
     if (el.tagName === "DETAILS") el.open = true;
@@ -157,6 +170,13 @@ function results() {
 }
 function openSearch() {
   showMenu(false);
+  if (typeof search.showModal !== "function") {
+    all("main details").forEach(item => { item.open = true; });
+    const find = one("#find");
+    find.setAttribute("aria-label", "전체 펼침 · Ctrl+F로 검색");
+    find.textContent = "Ctrl+F로 검색";
+    return;
+  }
   search.showModal();
   input.focus();
   input.select();
