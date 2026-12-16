@@ -446,45 +446,41 @@ n6 입력0을 9로 변경</code></pre></div>
 <h3 id="binding">생성물과 Binding</h3><p><code>sequence.svh</code>의 실행 흐름과 <code>adapter.svh</code>의 실제 호출을 대조하세요. <code>program.dat</code>는 실행 데이터, <code>manifest.json</code>은 생성본과 출처를 식별하는 근거입니다. Binding의 <code>actions</code>에서 실제 <code>target</code>과 <code>ports</code>를 정합니다. 입력은 <code>int</code> 또는 <code>logic</code>, 출력과 참조는 <code>out</code>과 <code>ref</code>입니다. 대상의 포트 폭과 상태 표현을 따로 확인하세요.</p>
 <h3 id="owner">결과 JSON 또는 TH4 로그</h3><p>오너는 실행한 생성본의 <code>+THESEUS_DATA=&lt;program.dat 경로&gt;</code>와 옵션, seed를 맞춥니다. 도달·판정·호출 구간이 필요하면 <code>+THESEUS_DETAIL</code>을 사용합니다. 실행별로 분리한 로그 또는 <code>theseus.sequence-run/v1</code> JSON을 받습니다. <code>generation</code>과 <code>identity</code>는 당시 manifest에 맞추고 <code>run_id</code>로 실행을 구별합니다. <code>origin</code>은 실제 실행의 경우 <code>external</code>, 합성은 <code>synthetic</code>입니다. 예제 <code>rx-result.json</code>에서 <code>events</code>의 <code>node</code>, <code>ordinal</code>, <code>status</code>와 표본 연결을 확인하세요.</p>
 </details></section>
-<section id="opencode"><h2><span>+</span>OpenCode 전달 · 사용 확장자와 제외 폴더 조사</h2>
-<p>아래 요청문을 사내 OpenCode에 붙여 넣으세요. <strong>실제 사용하는 파일 형식</strong>을 먼저 찾고, <strong>특정 확장자만 제외할 폴더</strong>와 <strong>통째로 건너뛸 폴더</strong>를 구분합니다.</p>
-<div class="snippet"><div><span>텍스트</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>Theseus는 프로젝트마다 다른 검증 소스를 재귀적으로 읽고
-테스트의 실행 순서와 검사 의도를 복원하는 도구야.
-수집할 확장자는 아직 정하지 않았어. 아래 순서로 조사해 줘.
+<section id="opencode"><h2><span>+</span>OpenCode 전달 · 파일 용도와 자동 생성 SV 조사</h2>
+<p>아래 요청문을 사내 OpenCode에 붙여 넣으세요. <strong>다섯 파일 형식에서 필요한 정보</strong>와 <strong>자동 생성 SV를 원본과 대조할 기준</strong>을 두 표로 받습니다.</p>
+<div class="snippet"><div><span>텍스트</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>Theseus는 기존 TB에서 자극, 실행 순서, 기대값과 검사를 복원하고
+검증 의도를 유지한 새 Sequence를 만드는 도구야.
+아래 두 질문에만 답해 줘. 이전 확장자·폴더 조사는 반복하지 마.
 
-1. 실제 쓰는 파일 형식 찾기
-- $WorkSpace/Verification 아래를 폴더명이나 확장자로 미리 거르지 말고
-  파일명부터 재귀적으로 훑어 봐. 대소문자와 복합 확장자를 보존하고
-  확장자가 없는 파일도 이름이나 역할로 분류해.
-- 테스트 등록, 빌드 설정, include, 부팅 이미지 선택과 로드 기록 등
-  기존 참조 근거를 따라 일반 Simulation에 쓰이는 형식을 찾아줘.
-  SV 외에 펌웨어나 ROM, 설정과 생성 입력도 살펴봐.
-- 단순히 발견한 형식과 실제 사용 근거가 있는 형식을 구분해.
-  한 블록의 빌드 목록에 없다는 이유만으로 버리지 마.
+1. 다섯 종류의 파일에서 무엇을 읽어야 할까?
+대상은 .tfile, .soma, .rcf, .pre, 확장자 없는 READONLY야.
+각각 어떤 도구나 코드가 만들고 누가 어떤 단계에서 읽는지 찾아줘.
+확장자의 뜻을 추측하지 말고 실제 참조나 사용 예를 근거로 삼아.
+값이 달라지면 테스트 선택, 부팅, 자극, 기대값, 검사 활성 여부 중
+무엇이 달라지는지, Theseus가 읽을 최소 항목이 무엇인지 알려줘.
+파일별로 본문 분석 / 특정 값만 추출 / 참조만 기록 / 제외 중
+하나를 추천해. 근거가 부족하면 보류하고 같은 형식의 예외만 적어줘.
 
-2. 찾은 형식별로 제외할 폴더 판단하기
-- 1단계 결과를 바탕으로 각 형식이 쓰이는 폴더와
-  같은 형식이 있어도 수집할 필요가 없는 폴더를 구분해.
-- 일부 형식만 불필요하면 그 확장자만 제외 후보로 적어.
-  같은 확장자에 필요한 파일도 섞여 있으면 그 형식은 남겨 둬.
-  하위 폴더까지 모두 불필요할 때만 폴더 전체 제외를 제안해.
-- 같은 이름의 다른 폴더도 확인해. 이름 전체 일치를 우선하고
-  접두어는 같은 계열에 예외가 없을 때만 써.
-- 공통 라이브러리, 별도 SVA와 Checker, 검사 예외 설정,
-  레지스터 정의, 부팅 코드와 공유 원본이 빠질 수 있으면 남겨 둬.
+2. 자동 생성 .sv와 .svh는 어디까지 읽어야 할까?
+대표적인 생성 유형 두세 개만 골라 다음 흐름을 확인해 줘.
+원본 정의·템플릿 → 생성 도구와 옵션 → 생성본 → 빌드에서 쓰는 파일
+가능하면 같은 계열의 생성본 두 개를 비교해. 이름·주소만 다른지,
+접근 속성, 조건, 마스크, 검사, 콜백이나 수동 수정까지 다른지 봐.
+원본만 읽으면 빠지는 동작과 생성본만 읽으면 사라지는 의도를 구분해.
+원본과 생성본의 버전 대응 근거가 있는지도 알려줘.
+유형별로 어느 쪽을 기준으로 삼고 무엇을 대조해야 하는지 추천해.
 
-[조사 방법]
-읽기 전용으로 기존 자료를 활용하고 필요한 표본만 열어 봐.
-링크는 대상만 한 단계 확인하고 재귀로 따라가지 마.
-파일 변경, DB 수집, 빌드, Simulation 실행, 외부 전송은 하지 마.
+[조사 범위와 답변]
+$WorkSpace/Verification 아래와 기존 빌드 기록을 읽기 전용으로 살펴봐.
+링크는 한 단계만 확인해. 파일 변경, 생성기 실행, 빌드, Simulation,
+DB 수집, 외부 전송은 하지 마. 사용 기록과 추론은 구분해.
+긴 보고서 대신 아래 두 표와 놓치면 위험한 예외만 간단히 적어줘.
 
-[답변은 짧게]
-1) 확장자 또는 무확장 파일명 | 용도 | 사용 근거 또는 발견만
-2) 폴더명 | 전체 일치 또는 접두어 | 제외할 확장자 또는 전체 | 이유
-3) 제외하면 안 되는 예외와 이유
-후보가 없으면 ‘없음’으로 적어줘. 전체 구조도와 용량 집계는 생략해.
-상세 결과는 사내에만 두고, 회신용 요약은 실제 경로·소스·로그 없이
-공개 가능한 일반 명칭과 별칭으로 작성해 줘.</code></pre></div>
+파일 형식 | 생성자와 사용자 | 검증에 미치는 영향 | 최소 수집 항목과 권고
+생성 유형 | 실제 빌드 입력 근거 | 기준 자료 | 추가 대조 항목과 이유
+
+상세 근거는 사내에만 남겨. 공유용 요약에서는 실제 경로, 원문,
+사내 식별자와 로그를 빼고 역할과 일반 명칭으로 표현해 줘.</code></pre></div>
 </section>
     <footer>Theseus &nbsp; / &nbsp; 0.49.0rc3 <a href="#top">맨 위로 ↑</a></footer>
   </main>
