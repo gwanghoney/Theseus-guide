@@ -61,6 +61,7 @@
 <a href="#performance"><span>09</span>대규모 프로젝트에서의 체감 성능</a>
 <a href="#record"><span>10</span>평가 기록</a>
 <a href="#notes"><span>+</span>기술 메모</a>
+<a href="#opencode"><span>+</span>OpenCode 전달</a>
     </nav>
   </aside>
   <main>
@@ -445,6 +446,40 @@ n6 입력0을 9로 변경</code></pre></div>
 <h3 id="binding">생성물과 Binding</h3><p><code>sequence.svh</code>의 실행 흐름과 <code>adapter.svh</code>의 실제 호출을 대조하세요. <code>program.dat</code>는 실행 데이터, <code>manifest.json</code>은 생성본과 출처를 식별하는 근거입니다. Binding의 <code>actions</code>에서 실제 <code>target</code>과 <code>ports</code>를 정합니다. 입력은 <code>int</code> 또는 <code>logic</code>, 출력과 참조는 <code>out</code>과 <code>ref</code>입니다. 대상의 포트 폭과 상태 표현을 따로 확인하세요.</p>
 <h3 id="owner">결과 JSON 또는 TH4 로그</h3><p>오너는 실행한 생성본의 <code>+THESEUS_DATA=&lt;program.dat 경로&gt;</code>와 옵션, seed를 맞춥니다. 도달·판정·호출 구간이 필요하면 <code>+THESEUS_DETAIL</code>을 사용합니다. 실행별로 분리한 로그 또는 <code>theseus.sequence-run/v1</code> JSON을 받습니다. <code>generation</code>과 <code>identity</code>는 당시 manifest에 맞추고 <code>run_id</code>로 실행을 구별합니다. <code>origin</code>은 실제 실행의 경우 <code>external</code>, 합성은 <code>synthetic</code>입니다. 예제 <code>rx-result.json</code>에서 <code>events</code>의 <code>node</code>, <code>ordinal</code>, <code>status</code>와 표본 연결을 확인하세요.</p>
 </details></section>
+<section id="opencode"><h2><span>+</span>OpenCode 전달 · 제외할 폴더 찾기</h2>
+<p>아래 요청문을 사내 OpenCode에 붙여 넣으세요. 결과에서 <strong>제외 후보</strong>와 <strong>남겨야 할 예외</strong>만 확인하면 됩니다.</p>
+<div class="snippet"><div><span>텍스트</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>Theseus는 여러 프로젝트의 검증 소스를 재귀적으로 읽어
+테스트의 실행 순서와 검사 의도를 복원하는 도구야.
+이번에는 탐색에서 통째로 빼도 되는 폴더 이름만 찾아줘.
+
+[조사 범위]
+- $WorkSpace/Verification 아래를 읽기 전용으로 살펴봐.
+- 이전 조사 결과가 있으면 활용해. 전체 구조도, 파일별 분류,
+  용량 집계는 필요 없어. 애매한 후보만 관련 설정과 대조해.
+- 링크는 대상만 한 단계 확인하고 따라 들어가지 마.
+- 파일 변경, DB 수집, 컴파일, Simulation, 외부 전송은 하지 마.
+
+[판단 기준]
+- 에뮬레이션 전용 자료, 다른 프로젝트 사본, 오래된 스냅샷 등
+  일반 Simulation에서 쓰지 않는 폴더를 우선 찾아봐.
+- 이름이 같은 폴더가 여러 곳에 있으면 용도가 같은지 확인해.
+  대소문자를 보존하고 폴더명 전체 일치를 우선해.
+  접두어는 같은 계열을 모두 빼도 될 때만 제안해.
+- 테스트 등록 설정, 공통 라이브러리, 별도 SVA나 Checker,
+  검사 예외 설정, 부팅 코드와 펌웨어가 빠지지 않게 해.
+  생성된 레지스터 정의도 색인에 필요하니 남겨 둬.
+- 한 빌드에서 안 쓰인다는 이유만으로 제외하지 마.
+  공유 원본이나 필요한 하위 폴더가 섞여 있으면 예외로 남겨.
+
+[답변]
+1. 제외 후보를 한 줄씩 적어줘.
+   폴더명 또는 접두어 | 전체 일치 / 접두어 | 제외 이유
+2. 이름만 보고 빼면 안 되는 예외가 있으면 짧게 적어줘.
+   폴더명 | 남겨야 하는 이유
+3. 후보가 없으면 ‘없음’이라고 답해줘.
+실제 경로, 소스, 로그는 답변에서 빼고 결과는 사내에만 남겨줘.
+외부에 공유할 요약은 공개 가능한 일반 명칭과 별칭만 사용해.</code></pre></div>
+</section>
     <footer>Theseus &nbsp; / &nbsp; 0.49.0rc3 <a href="#top">맨 위로 ↑</a></footer>
   </main>
 </div>
