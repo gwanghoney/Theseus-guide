@@ -90,7 +90,10 @@ details[open]>summary::after{content:"−"}
 .photos,.bundle details{border:0;padding:0;box-shadow:none}
 .photos summary{font-size:15px;color:var(--brand);padding:10px 0}
 .bundle details+details{border-top:1px solid var(--line);border-radius:0}
-#qt-version{margin:0 0 26px}
+.resume-photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:22px}
+.resume-photos figure{margin:8px 0}
+#resume li code{overflow-wrap:anywhere}
+#qt-version{margin:42px 0 26px}
 #qt-version h2{margin:0;border:0;padding:0;font-size:23px}
 #qt-version p,#qt-version .snippet{margin:8px 0}
 #qt-version pre,#qt-version pre code{white-space:pre-wrap;overflow-wrap:anywhere}

@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="Theseus PyQt5에서 실제 TB 폴더를 SQLite로 수집하고, TESTCASE 한 줄로 실행 조건과 검사 위치를 원본 SV까지 따라갑니다.">
-  <title>Theseus 사용법 · TB 수집과 TESTCASE 분석</title>
-  <link rel="stylesheet" href="./guide.css?v=e9f1197cab">
+  <meta name="description" content="Theseus에서 Killed로 중단된 TB 수집을 기존 DB로 이어가고, 재사용 건수를 확인한 뒤 TESTCASE 한 줄로 실행 조건과 검사를 찾습니다.">
+  <title>Theseus 사용법 · TB 수집 이어가기와 TESTCASE 분석</title>
+  <link rel="stylesheet" href="./guide.css?v=e5ae91abcb">
   <script defer src="./guide.js?v=bff4584d24"></script>
 </head>
 <body id="top">
-<a class="skip" href="#start">본문으로 이동</a>
+<a class="skip" href="#resume">본문으로 이동</a>
 <header>
   <div class="bar">
     <a class="brand" href="#top" aria-label="Theseus 첫 화면">
@@ -30,7 +30,8 @@
   <aside id="side">
     <nav aria-label="목차">
       <a class="home" href="#top">시작 가이드</a>
-      <a href="#qt-version">HPC에서 Qt 버전 확인</a>
+      <a href="#resume">수집 이어가기</a>
+<a href="#qt-version">HPC에서 Qt 버전 확인</a>
 <p>TB 수집과 TESTCASE 분석</p>
 <a href="#launch"><span>1</span>GUI 실행과 DB 선택</a>
 <a href="#terminal"><span>2</span>TB 폴더 수집</a>
@@ -44,40 +45,57 @@
     </nav>
   </aside>
   <main>
+    <div class="hero">
+      <div>
+        <span class="eyebrow">HPC &nbsp; / &nbsp; VNC &nbsp; / &nbsp; PyQt5<span class="mobile-version"> · 0.49.0rc4.dev1</span></span>
+        <h1>중단된 TB 수집<br>이어가기</h1>
+        <p>수집 중 <code>Killed</code>가 떴다면 <strong>기존 DB 열기</strong>에서 중단된 <code>.sqlite</code>를 고르세요. 저장된 파일 분석 결과를 다시 쓸 수 있습니다.
+</p>
+        <div class="routes">
+          <a class="primary" href="#resume">재개 순서 보기 <span aria-hidden="true">→</span></a>
+          <button type="button" id="quick-copy" aria-live="polite" hidden>실행 명령 복사</button>
+        </div>
+      </div>
+      <div class="preview">
+        <a class="zoom" href="qtresume.png" aria-label="수집 이어가기 크게 보기"><img width="1360" height="925" src="qtresume.png" alt="중단된 DB를 연 뒤 중앙에 표시되는 수집 이어가기 버튼"></a>
+        <div><button aria-pressed="true" data-image="qtresume.png">이어가기</button><button aria-pressed="false" data-image="qtsettings.png">입력 확인</button><button aria-pressed="false" data-image="qtcollected.png">수집 결과</button><button aria-pressed="false" data-image="qtflow.png">시나리오</button></div>
+      </div>
+    </div>
+    <div class="shortcuts">
+      <a href="#launch">처음 수집하기 <span>↗</span></a>
+      <a href="#analyze">TESTCASE 분석 <span>↗</span></a>
+      <a href="#qt-version">Qt 버전 확인 <span>↗</span></a>
+      <a href="#problems">문제 해결 <span>↗</span></a>
+    </div>
+    <section id="resume">
+      <h2>중단된 DB로 수집 이어가기</h2>
+      <p>기존 <code>work</code> 폴더를 <strong>그대로 두세요.</strong> 이전 수집이 종료된 뒤 Theseus 저장소의 <strong>main → Code → Download ZIP</strong>으로 프로그램을 갱신합니다. DB 옆의 <code>.manager</code> 폴더와 <code>-journal</code>, <code>-wal</code>, <code>-shm</code> 파일이 있으면 함께 유지하세요.</p>
+<p>평소 <code>srun</code>을 쓰는 VNC 터미널에서 실행합니다.</p>
+<div class="snippet"><div><span>터미널</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>cd "${WorkSpace:?}/Automation/Theseus-main" &amp;&amp;
+python -B -m theseus desktop --ui qt</code></pre></div>
+<ol><li><strong>기존 DB 열기</strong>를 누릅니다. 기본 위치는 <code>work/db</code>입니다. 중단된 DB가 두 개면 하나만 골라 진행하세요. 두 DB의 캐시를 합칠 필요는 없습니다.</li><li>중앙의 <strong>수집 이어가기</strong>를 누릅니다. 이 버튼은 완료한 수집본 없이 파일 분석 캐시만 남았을 때 보입니다. 버튼이 없으면 상단 <strong>TB 수집</strong>에서 같은 입력을 지정하세요.</li><li>창 위쪽의 DB 경로와 이전 <strong>TB 폴더, 수집 이름, 인코딩</strong>을 확인합니다. 설정이 비어 있으면 예전에 사용한 값을 넣으세요. 실제 폴더 수집은 <strong>폴더 전체 → 업무 TB</strong>를 선택합니다. 이전에 <code>$WorkSpace/Verification</code>을 썼다면 그대로 입력합니다.</li><li><strong>대상 확인</strong>에서 파일 수와 경로를 확인한 뒤 <strong>수집 시작</strong>을 누릅니다. DB를 여는 것만으로 수집이 시작되지는 않습니다.</li><li>완료 후 하단 <strong>결과 → 작업 이력</strong>에서 <strong>새로 분석</strong>과 <strong>재사용</strong> 건수를 확인합니다. 왼쪽에 기존 TESTCASE 한 줄을 넣고 <strong>Flow 분석</strong>을 누릅니다.</li></ol>
+<p><strong>진행률이 처음부터 올라가도 정상입니다.</strong> 폴더의 파일을 다시 대조하고, 저장된 분석 결과가 유효한 파일은 재사용합니다. 바뀌었거나 저장되지 않은 파일은 다시 파싱합니다. 마지막에 분석 근거를 대조하고 색인을 만드므로 재사용 수가 많아도 시간이 걸릴 수 있습니다.</p>
+      <div class="resume-photos"><figure><a class="zoom" href="qtresume.png" aria-label="수집 이어가기 크게 보기"><img loading="lazy" src="qtresume.png" width="1360" height="925" alt="중단된 DB를 열면 중앙에 수집 이어가기가 표시됩니다"></a><figcaption>중단된 DB를 열면 중앙에 수집 이어가기가 표시됩니다 · 클릭해서 확대</figcaption></figure>
+<figure><a class="zoom" href="qtsettings.png" aria-label="이전 설정 크게 보기"><img loading="lazy" src="qtsettings.png" width="610" height="420" alt="이전 설정이 채워진 화면입니다. 화면은 합성 예시이며 실제 TB는 업무 TB를 선택하세요"></a><figcaption>이전 설정이 채워진 화면입니다. 화면은 합성 예시이며 실제 TB는 업무 TB를 선택하세요 · 클릭해서 확대</figcaption></figure></div>
+      <div class="next">
+        <a href="#inspect">수집 결과 읽기 →</a>
+        <a href="#analyze">TESTCASE 분석 →</a>
+        <a href="#performance">수집이 오래 걸릴 때 →</a>
+        <a href="#readonly">DB 권한 오류 →</a>
+      </div>
+    </section>
     <section id="qt-version">
       <h2>HPC에서 Qt 버전 확인</h2>
       <p>Theseus를 실행하던 <strong>같은 터미널</strong>에서 아래 한 줄을 실행하세요. GUI를 열지 않아도 됩니다.</p>
 <div class="snippet"><div><span>터미널</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>python -B -c "import sys; from PyQt5 import QtCore as c, QtGui as g; print(sys.version.split()[0], c.PYQT_VERSION_STR, c.QT_VERSION_STR, c.qVersion(), hasattr(g.QPalette, 'PlaceholderText'))"</code></pre></div>
 <p>결과 한 줄에 Python, PyQt5, Qt 빌드, Qt 실행 버전, PlaceholderText 지원 여부가 순서대로 나옵니다.</p>
     </section>
-    <div class="hero">
-      <div>
-        <span class="eyebrow">HPC &nbsp; / &nbsp; VNC &nbsp; / &nbsp; PyQt5<span class="mobile-version"> · 0.49.0rc4.dev1</span></span>
-        <h1>실제 TB로<br>TESTCASE 분석</h1>
-        <p>TB 폴더를 한 번 수집하면 등록명 한 줄로 실행 조건과 원본 검사를 찾을 수 있습니다.
-</p>
-        <div class="routes">
-          <a class="primary" href="#launch">시작하기 <span aria-hidden="true">→</span></a>
-          <button type="button" id="quick-copy" aria-live="polite" hidden>실행 명령 복사</button>
-        </div>
-      </div>
-      <div class="preview">
-        <a class="zoom" href="qtflow.png" aria-label="시나리오 크게 보기"><img width="1360" height="925" src="qtflow.png" alt="PyQt5에서 시나리오와 세부 검사를 펼친 화면"></a>
-        <div><button aria-pressed="false" data-image="qtcollected.png">수집 결과</button><button aria-pressed="false" data-image="qtcase.png">실행 조건</button><button aria-pressed="true" data-image="qtflow.png">시나리오</button><button aria-pressed="false" data-image="qtsource.png">원본 SV</button></div>
-      </div>
-    </div>
-    <div class="shortcuts">
-      <a href="#terminal">폴더 수집 <span>↗</span></a>
-      <a href="#analyze">TESTCASE 분석 <span>↗</span></a>
-      <a href="#intent">검사 대조 <span>↗</span></a>
-      <a href="#problems">문제 해결 <span>↗</span></a>
-    </div>
     <section id="start"><h2>실제 TB로 시작하기</h2>
 <div class="step" id="launch"><h3><span>1</span>GUI 실행과 DB 선택</h3>
 <p>평소 <code>srun</code>을 쓰는 VNC 터미널에서 실행하세요.</p>
 <div class="snippet"><div><span>터미널</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>cd "${WorkSpace:?}/Automation/Theseus-main" &amp;&amp;
 python -B -m theseus desktop --ui qt</code></pre></div>
-<ul><li><strong>처음</strong>이면 DB 이름을 입력하고 <strong>새 DB 만들기</strong>를 누릅니다. <code>chip_top</code>을 입력하면 <code>work/db/chip_top.sqlite</code>에 저장됩니다.</li><li><strong>이미 수집했다면</strong> <strong>기존 DB 열기</strong>에서 <code>.sqlite</code>를 선택하고 4단계로 가세요. 소스나 분석 버전이 바뀌었다면 <strong>변경분 반영</strong>을 먼저 누르세요.</li></ul>
+<ul><li><strong>처음</strong>이면 DB 이름을 입력하고 <strong>새 DB 만들기</strong>를 누릅니다. <code>chip_top</code>을 입력하면 <code>work/db/chip_top.sqlite</code>에 저장됩니다.</li><li><strong>수집이 중단됐다면</strong> 이전 DB를 선택하고 <strong>수집 이어가기</strong>를 누르세요.</li><li><strong>이미 수집했다면</strong> <strong>기존 DB 열기</strong>에서 <code>.sqlite</code>를 선택하고 4단계로 가세요. 소스나 분석 버전이 바뀌었다면 <strong>변경분 반영</strong>을 먼저 누르세요.</li></ul>
 <details class="photos" id="qtdb"><summary>DB 선택 화면 보기</summary><figure><a class="zoom" href="qtdb.png" aria-label="DB 선택 크게 보기"><img loading="lazy" src="qtdb.png" width="490" height="226" alt="DB 이름을 넣으면 아래에 저장 경로가 표시됩니다"></a><figcaption>DB 이름을 넣으면 아래에 저장 경로가 표시됩니다 · 클릭해서 확대</figcaption></figure></details>
 <div class="next"><a href="#analyze">기존 DB로 바로 분석 →</a><a href="#install">처음 설치할 때 →</a><a href="#crash">창이 안 열릴 때 →</a></div>
 </div>
@@ -161,6 +179,7 @@ python -B -m theseus mconf-resolve "$TC" --mconfdir "$(dirname "$RULES")" --mcon
 <p>명시한 파일이 예상과 다르면 <code>SRUN_USER_OPTS</code>의 mconf 관련 키를 먼저 보세요. 해당 키가 직접 지정한 값보다 우선합니다. 기본 설정은 <code>SRUN_MCONF_DIR</code>과 <code>SRUN_MCONF_FILE</code>입니다. 미등록 옵션은 자동으로 plusarg로 바뀌지 않습니다.</p>
 </details>
 <details id="performance"><summary>수집이 오래 걸릴 때</summary>
+<p>중단된 DB는 <code>.manager</code> 폴더와 <code>-journal</code>, <code>-wal</code>, <code>-shm</code> 파일이 있으면 원래 위치에 함께 두세요. 수집을 다시 시작하면 폴더 목록을 처음부터 대조합니다. 저장된 파일 분석은 재사용하며, 중단된 수집본의 근거 대조와 해시 계산, 색인은 다시 진행합니다. DB가 두 개면 한 번에 하나만 열어 진행하세요.</p>
 <p><strong>성능 상세</strong>에서 소스 읽기, SV 파싱, 캐시 저장, 관계 색인 중 어디에 시간이 쓰이는지 확인하세요. 완료 수가 늘어나는지와 상위 파일의 크기를 함께 보세요. 대형 소스 한 개를 처리하거나 파일 처리가 끝난 뒤 관계를 저장할 때는 건수가 잠시 그대로일 수 있습니다. 완료 후에는 <strong>작업 이력</strong>에서 새로 분석한 수와 재사용 수를 대조합니다.</p>
 </details>
 <span id="database" data-topic="readonly"></span>
