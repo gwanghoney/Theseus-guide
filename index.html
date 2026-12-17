@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="Theseus에서 Killed로 중단된 TB 수집을 기존 DB로 이어가고, 재사용 건수를 확인한 뒤 TESTCASE 한 줄로 실행 조건과 검사를 찾습니다.">
-  <title>Theseus 사용법 · TB 수집 이어가기와 TESTCASE 분석</title>
+  <meta name="description" content="Theseus에서 제외할 TB 폴더를 선택하고 기존 DB에 적용합니다. 중단된 수집을 이어가거나 변경분만 반영하고 TESTCASE 한 줄로 실행 흐름을 확인하세요.">
+  <title>Theseus 사용법 · 폴더 제외 설정과 기존 DB 수집</title>
   <link rel="stylesheet" href="./guide.css?v=e5ae91abcb">
   <script defer src="./guide.js?v=bff4584d24"></script>
 </head>
 <body id="top">
-<a class="skip" href="#resume">본문으로 이동</a>
+<a class="skip" href="#folders">본문으로 이동</a>
 <header>
   <div class="bar">
     <a class="brand" href="#top" aria-label="Theseus 첫 화면">
@@ -30,7 +30,9 @@
   <aside id="side">
     <nav aria-label="목차">
       <a class="home" href="#top">시작 가이드</a>
-      <a href="#resume">수집 이어가기</a>
+      <a href="#folders">폴더 제외 설정</a>
+<a href="#existing-db">기존 DB에 처음 적용하기</a>
+<a href="#resume">중단된 DB로 수집 이어가기</a>
 <a href="#qt-version">HPC에서 Qt 버전 확인</a>
 <p>TB 수집과 TESTCASE 분석</p>
 <a href="#launch"><span>1</span>GUI 실행과 DB 선택</a>
@@ -48,62 +50,66 @@
     <div class="hero">
       <div>
         <span class="eyebrow">HPC &nbsp; / &nbsp; VNC &nbsp; / &nbsp; PyQt5<span class="mobile-version"> · 0.49.0rc4.dev1</span></span>
-        <h1>중단된 TB 수집<br>이어가기</h1>
-        <p>수집 중 <code>Killed</code>가 떴다면 <strong>기존 DB 열기</strong>에서 중단된 <code>.sqlite</code>를 고르세요. 저장된 파일 분석 결과를 다시 쓸 수 있습니다.
+        <h1>TB 수집에서<br>폴더 제외하기</h1>
+        <p><strong>체크하면 제외, 체크를 풀면 포함</strong>됩니다. 기존 DB에 처음 적용할 때는 <strong>TB 수집</strong>을 열고, 다음부터는 <strong>변경분 반영</strong>을 누르세요.
 </p>
         <div class="routes">
-          <a class="primary" href="#resume">재개 순서 보기 <span aria-hidden="true">→</span></a>
+          <a class="primary" href="#folders">폴더 제외 설정 <span aria-hidden="true">→</span></a>
           <button type="button" id="quick-copy" aria-live="polite" hidden>실행 명령 복사</button>
         </div>
       </div>
       <div class="preview">
-        <a class="zoom" href="qtresume.png" aria-label="수집 이어가기 크게 보기"><img width="1360" height="925" src="qtresume.png" alt="중단된 DB를 연 뒤 중앙에 표시되는 수집 이어가기 버튼"></a>
-        <div><button aria-pressed="true" data-image="qtresume.png">이어가기</button><button aria-pressed="false" data-image="qtsettings.png">입력 확인</button><button aria-pressed="false" data-image="qtcollected.png">수집 결과</button><button aria-pressed="false" data-image="qtflow.png">시나리오</button></div>
+        <a class="zoom" href="qtfolders.png" aria-label="제외 폴더 선택 크게 보기"><img width="760" height="550" src="qtfolders.png" alt="폴더별 체크 상태와 파일 수, 용량을 보여주는 제외 폴더 선택 창"></a>
+        <div><button aria-pressed="true" data-image="qtfolders.png">제외 폴더</button><button aria-pressed="false" data-image="qtintake.png">대상 확인</button><button aria-pressed="false" data-image="qtresume.png">이어가기</button><button aria-pressed="false" data-image="qtcollected.png">수집 결과</button></div>
       </div>
     </div>
     <div class="shortcuts">
+      <a href="#existing-db">기존 DB에 적용 <span>↗</span></a>
+      <a href="#resume">수집 이어가기 <span>↗</span></a>
       <a href="#launch">처음 수집하기 <span>↗</span></a>
       <a href="#analyze">TESTCASE 분석 <span>↗</span></a>
-      <a href="#qt-version">Qt 버전 확인 <span>↗</span></a>
-      <a href="#problems">문제 해결 <span>↗</span></a>
     </div>
-    <section id="resume">
-      <h2>중단된 DB로 수집 이어가기</h2>
-      <p>기존 <code>work</code> 폴더를 <strong>그대로 두세요.</strong> 이전 수집이 종료된 뒤 Theseus 저장소의 <strong>main → Code → Download ZIP</strong>으로 프로그램을 갱신합니다. DB 옆의 <code>.manager</code> 폴더와 <code>-journal</code>, <code>-wal</code>, <code>-shm</code> 파일이 있으면 함께 유지하세요.</p>
+    <section id="folders"><h2>폴더 제외 설정</h2>
+<ol><li>상단 <strong>TB 수집 → 폴더 전체 → 업무 TB</strong>에서 TB 상위 폴더를 고릅니다. 기존 DB라면 불러온 경로와 수집 이름을 유지하세요.</li><li><strong>제외 폴더</strong>를 누릅니다. 폴더별 파일 수와 용량에는 하위 폴더도 포함됩니다. 검색창에 폴더명이나 경로를 입력해 원하는 위치를 찾으세요.</li><li><strong>제외만 보기</strong>로 기본 체크를 확인합니다. 필요한 폴더는 체크를 푸세요. 상위 폴더가 체크돼 있으면 상위부터 풀어야 합니다. 새로 제외할 폴더를 찾을 때는 <strong>제외만 보기</strong>를 끄세요.</li><li>아래 <strong>수집 대상</strong> 건수를 보고 <strong>선택 적용 → 대상 확인 → 수집 시작</strong>을 누릅니다. <strong>선택 적용</strong>은 현재 창에 반영하고, 수집이 완료되면 DB에 저장됩니다.</li></ol>
+<p>기본 설정은 <code>DEVICE_MODEL</code>, <code>emul</code>, <code>project_copy</code>, <code>backup</code>, <code>snapshot</code> 등 이름 목록과 폴더명 전체가 일치할 때 적용됩니다. 대소문자는 구분하지 않습니다. <code>reg_def</code>는 기본 수집 대상입니다. <code>lib/emul</code>만 체크를 풀면 다른 경로의 <code>emul</code>은 계속 제외됩니다.</p>
+<p><strong>모두 포함</strong>은 제외 규칙을 비웁니다. <strong>기본값</strong>은 직접 바꾼 선택을 지우고 <code>theseus/folder_defaults.json</code>을 다시 읽습니다. 제외한 폴더 안의 등록 목록, waiver, include 대상 파일도 이번 수집에서 빠집니다.</p>
+<div class="resume-photos"><div id="qtfolders"><figure><a class="zoom" href="qtfolders.png" aria-label="제외 폴더 선택 크게 보기"><img loading="lazy" src="qtfolders.png" width="760" height="550" alt="기본 제외한 DEVICE_MODEL과 emul, 직접 포함한 backup, 직접 제외한 drafts가 보입니다"></a><figcaption>기본 제외한 DEVICE_MODEL과 emul, 직접 포함한 backup, 직접 제외한 drafts가 보입니다 · 클릭해서 확대</figcaption></figure></div>
+<div id="qtintake"><figure><a class="zoom" href="qtintake.png" aria-label="TB 수집 크게 보기"><img loading="lazy" src="qtintake.png" width="650" height="466" alt="합성 TB 33개 파일 중 8개를 수집합니다. 대상 확인에서 제외 경로를 확인하세요"></a><figcaption>합성 TB 33개 파일 중 8개를 수집합니다. 대상 확인에서 제외 경로를 확인하세요 · 클릭해서 확대</figcaption></figure></div></div>
+<div class="next"><a href="#existing-db">기존 DB에 적용 →</a><a href="#resume">중단된 수집 이어가기 →</a><a href="#launch">GUI 실행 →</a></div></section>
+<section id="existing-db"><h2>기존 DB에 처음 적용하기</h2>
+<p><strong>기존 DB 열기</strong>에서 사용하던 <code>.sqlite</code>를 선택하세요. 프로그램을 갱신할 때는 기존 <code>work</code> 폴더를 유지합니다. 예전 DB에서 <strong>변경분 반영</strong>만 누르면 이전 수집 범위를 그대로 사용합니다.</p>
+<ol><li>왼쪽 <strong>TB · mconf</strong>를 펼쳐 폴더로 수집한 <strong>현재</strong> 수집본을 선택합니다. 완료된 수집본 없이 <code>Killed</code>로 중단됐다면 중앙의 <strong>수집 이어가기</strong>로 들어가세요.</li><li>상단 <strong>TB 수집</strong>에서 DB 경로, TB 폴더, 수집 이름, 인코딩을 확인합니다. <strong>제외 폴더</strong>에서 범위를 바꾸고 <strong>선택 적용 → 대상 확인 → 수집 시작</strong>을 누르세요.</li><li>완료 후 <strong>결과 → 작업 이력</strong>에서 수집, 새로 분석, 재사용 건수를 확인합니다. 제외한 폴더가 있으면 <strong>입력 정보</strong>에서 이번에 빠진 경로를 볼 수 있습니다.</li></ol>
+<p><strong>다음 수집부터는 변경분 반영</strong>을 누르세요. DB를 다시 열어도 직접 포함한 경로와 제외한 경로가 유지됩니다. 범위를 다시 바꾸려면 <strong>TB 수집</strong>을 여세요.</p>
+<p>기존 분석 캐시는 재사용하고 이전 수집본도 보관합니다. 폴더를 제외해도 과거 데이터가 남으므로 DB 파일 크기가 바로 줄어들지는 않습니다.</p>
+<div class="next"><a href="#folders">폴더 선택 화면 →</a><a href="#resume">수집 이어가기 →</a><a href="#inspect">수집 결과 읽기 →</a></div></section>
+<section id="resume"><h2>중단된 DB로 수집 이어가기</h2>
+<p>기존 <code>work</code> 폴더를 <strong>그대로 두세요.</strong> 이전 수집이 종료된 뒤 Theseus 저장소의 <strong>main → Code → Download ZIP</strong>으로 프로그램을 갱신합니다. DB 옆의 <code>.manager</code> 폴더와 <code>-journal</code>, <code>-wal</code>, <code>-shm</code> 파일이 있으면 함께 유지하세요.</p>
 <p>평소 <code>srun</code>을 쓰는 VNC 터미널에서 실행합니다.</p>
 <div class="snippet"><div><span>터미널</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>cd "${WorkSpace:?}/Automation/Theseus-main" &amp;&amp;
 python -B -m theseus desktop --ui qt</code></pre></div>
-<ol><li><strong>기존 DB 열기</strong>를 누릅니다. 기본 위치는 <code>work/db</code>입니다. 중단된 DB가 두 개면 하나만 골라 진행하세요. 두 DB의 캐시를 합칠 필요는 없습니다.</li><li>중앙의 <strong>수집 이어가기</strong>를 누릅니다. 이 버튼은 완료한 수집본 없이 파일 분석 캐시만 남았을 때 보입니다. 버튼이 없으면 상단 <strong>TB 수집</strong>에서 같은 입력을 지정하세요.</li><li>창 위쪽의 DB 경로와 이전 <strong>TB 폴더, 수집 이름, 인코딩</strong>을 확인합니다. 설정이 비어 있으면 예전에 사용한 값을 넣으세요. 실제 폴더 수집은 <strong>폴더 전체 → 업무 TB</strong>를 선택합니다. 이전에 <code>$WorkSpace/Verification</code>을 썼다면 그대로 입력합니다.</li><li><strong>대상 확인</strong>에서 파일 수와 경로를 확인한 뒤 <strong>수집 시작</strong>을 누릅니다. DB를 여는 것만으로 수집이 시작되지는 않습니다.</li><li>완료 후 하단 <strong>결과 → 작업 이력</strong>에서 <strong>새로 분석</strong>과 <strong>재사용</strong> 건수를 확인합니다. 왼쪽에 기존 TESTCASE 한 줄을 넣고 <strong>Flow 분석</strong>을 누릅니다.</li></ol>
+<ol><li><strong>기존 DB 열기</strong>를 누릅니다. 기본 위치는 <code>work/db</code>입니다. 중단된 DB가 두 개면 하나만 골라 진행하세요. 두 DB의 캐시를 합칠 필요는 없습니다.</li><li>중앙의 <strong>수집 이어가기</strong>를 누릅니다. 이 버튼은 완료한 수집본 없이 파일 분석 캐시만 남았을 때 보입니다. 버튼이 없으면 상단 <strong>TB 수집</strong>에서 같은 입력을 지정하세요.</li><li>창 위쪽의 DB 경로와 이전 <strong>TB 폴더, 수집 이름, 인코딩</strong>을 확인합니다. 설정이 비어 있으면 예전에 사용한 값을 넣으세요. 실제 폴더 수집은 <strong>폴더 전체 → 업무 TB</strong>를 선택합니다. 이전에 <code>$WorkSpace/Verification</code>을 썼다면 그대로 입력합니다.</li><li><strong>제외 폴더 → 제외만 보기</strong>에서 빠질 경로를 확인합니다. 필요한 폴더는 체크를 풀고 <strong>선택 적용 → 대상 확인 → 수집 시작</strong>을 누릅니다. DB를 여는 것만으로 수집이 시작되지는 않습니다.</li><li>완료 후 하단 <strong>결과 → 작업 이력</strong>에서 <strong>새로 분석</strong>과 <strong>재사용</strong> 건수를 확인합니다. 왼쪽에 기존 TESTCASE 한 줄을 넣고 <strong>Flow 분석</strong>을 누릅니다.</li></ol>
 <p><strong>진행률이 처음부터 올라가도 정상입니다.</strong> 폴더의 파일을 다시 대조하고, 저장된 분석 결과가 유효한 파일은 재사용합니다. 바뀌었거나 저장되지 않은 파일은 다시 파싱합니다. 마지막에 분석 근거를 대조하고 색인을 만드므로 재사용 수가 많아도 시간이 걸릴 수 있습니다.</p>
-      <div class="resume-photos"><figure><a class="zoom" href="qtresume.png" aria-label="수집 이어가기 크게 보기"><img loading="lazy" src="qtresume.png" width="1360" height="925" alt="중단된 DB를 열면 중앙에 수집 이어가기가 표시됩니다"></a><figcaption>중단된 DB를 열면 중앙에 수집 이어가기가 표시됩니다 · 클릭해서 확대</figcaption></figure>
-<figure><a class="zoom" href="qtsettings.png" aria-label="이전 설정 크게 보기"><img loading="lazy" src="qtsettings.png" width="610" height="420" alt="이전 설정이 채워진 화면입니다. 화면은 합성 예시이며 실제 TB는 업무 TB를 선택하세요"></a><figcaption>이전 설정이 채워진 화면입니다. 화면은 합성 예시이며 실제 TB는 업무 TB를 선택하세요 · 클릭해서 확대</figcaption></figure></div>
-      <div class="next">
-        <a href="#inspect">수집 결과 읽기 →</a>
-        <a href="#analyze">TESTCASE 분석 →</a>
-        <a href="#performance">수집이 오래 걸릴 때 →</a>
-        <a href="#readonly">DB 권한 오류 →</a>
-      </div>
-    </section>
-    <section id="qt-version">
-      <h2>HPC에서 Qt 버전 확인</h2>
-      <p>Theseus를 실행하던 <strong>같은 터미널</strong>에서 아래 한 줄을 실행하세요. GUI를 열지 않아도 됩니다.</p>
+<div class="resume-photos"><div id="qtresume"><figure><a class="zoom" href="qtresume.png" aria-label="수집 이어가기 크게 보기"><img loading="lazy" src="qtresume.png" width="1360" height="925" alt="중단된 DB를 열면 중앙에 수집 이어가기가 표시됩니다"></a><figcaption>중단된 DB를 열면 중앙에 수집 이어가기가 표시됩니다 · 클릭해서 확대</figcaption></figure></div>
+<div id="qtsettings"><figure><a class="zoom" href="qtsettings.png" aria-label="이전 설정 크게 보기"><img loading="lazy" src="qtsettings.png" width="650" height="466" alt="이전 설정이 채워진 화면입니다. 화면은 합성 예시이며 실제 TB는 업무 TB를 선택하세요"></a><figcaption>이전 설정이 채워진 화면입니다. 화면은 합성 예시이며 실제 TB는 업무 TB를 선택하세요 · 클릭해서 확대</figcaption></figure></div></div>
+<div class="next"><a href="#folders">제외 폴더 확인 →</a><a href="#analyze">TESTCASE 분석 →</a><a href="#performance">수집이 오래 걸릴 때 →</a><a href="#readonly">DB 권한 오류 →</a></div></section>
+<section id="qt-version"><h2>HPC에서 Qt 버전 확인</h2>
+<p>Theseus를 실행하던 <strong>같은 터미널</strong>에서 아래 한 줄을 실행하세요. GUI를 열지 않아도 됩니다.</p>
 <div class="snippet"><div><span>터미널</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>python -B -c "import sys; from PyQt5 import QtCore as c, QtGui as g; print(sys.version.split()[0], c.PYQT_VERSION_STR, c.QT_VERSION_STR, c.qVersion(), hasattr(g.QPalette, 'PlaceholderText'))"</code></pre></div>
 <p>결과 한 줄에 Python, PyQt5, Qt 빌드, Qt 실행 버전, PlaceholderText 지원 여부가 순서대로 나옵니다.</p>
-    </section>
+</section>
     <section id="start"><h2>실제 TB로 시작하기</h2>
 <div class="step" id="launch"><h3><span>1</span>GUI 실행과 DB 선택</h3>
 <p>평소 <code>srun</code>을 쓰는 VNC 터미널에서 실행하세요.</p>
 <div class="snippet"><div><span>터미널</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>cd "${WorkSpace:?}/Automation/Theseus-main" &amp;&amp;
 python -B -m theseus desktop --ui qt</code></pre></div>
-<ul><li><strong>처음</strong>이면 DB 이름을 입력하고 <strong>새 DB 만들기</strong>를 누릅니다. <code>chip_top</code>을 입력하면 <code>work/db/chip_top.sqlite</code>에 저장됩니다.</li><li><strong>수집이 중단됐다면</strong> 이전 DB를 선택하고 <strong>수집 이어가기</strong>를 누르세요.</li><li><strong>이미 수집했다면</strong> <strong>기존 DB 열기</strong>에서 <code>.sqlite</code>를 선택하고 4단계로 가세요. 소스나 분석 버전이 바뀌었다면 <strong>변경분 반영</strong>을 먼저 누르세요.</li></ul>
+<ul><li><strong>처음</strong>이면 DB 이름을 입력하고 <strong>새 DB 만들기</strong>를 누릅니다. <code>chip_top</code>을 입력하면 <code>work/db/chip_top.sqlite</code>에 저장됩니다.</li><li><strong>수집이 중단됐다면</strong> 이전 DB를 선택하고 <strong>수집 이어가기</strong>를 누르세요.</li><li><strong>이미 수집했다면</strong> <strong>기존 DB 열기</strong>에서 <code>.sqlite</code>를 선택하세요. 범위를 바꾸려면 <strong>TB 수집</strong>, 같은 범위로 최신 파일을 반영하려면 <strong>변경분 반영</strong>을 누릅니다.</li></ul>
 <details class="photos" id="qtdb"><summary>DB 선택 화면 보기</summary><figure><a class="zoom" href="qtdb.png" aria-label="DB 선택 크게 보기"><img loading="lazy" src="qtdb.png" width="490" height="226" alt="DB 이름을 넣으면 아래에 저장 경로가 표시됩니다"></a><figcaption>DB 이름을 넣으면 아래에 저장 경로가 표시됩니다 · 클릭해서 확대</figcaption></figure></details>
-<div class="next"><a href="#analyze">기존 DB로 바로 분석 →</a><a href="#install">처음 설치할 때 →</a><a href="#crash">창이 안 열릴 때 →</a></div>
+<div class="next"><a href="#existing-db">기존 DB에 적용 →</a><a href="#analyze">기존 DB로 바로 분석 →</a><a href="#install">처음 설치할 때 →</a><a href="#crash">창이 안 열릴 때 →</a></div>
 </div>
 <div class="step" id="terminal"><h3><span>2</span>TB 폴더 수집</h3>
-<ol><li><strong>TB 수집 → 폴더 전체 → 업무 TB</strong>를 선택합니다.</li><li>폴더 칸에 <code>$WorkSpace/Verification</code>을 넣거나 <strong>폴더 찾기</strong>로 TB 상위 폴더를 고릅니다. 수집 이름은 <code>my_tb</code>로 시작해도 됩니다.</li><li><strong>대상 확인</strong>에서 <code>files</code> 수와 경로를 보고 <strong>수집 시작</strong>을 누릅니다.</li></ol>
+<ol><li><strong>TB 수집 → 폴더 전체 → 업무 TB</strong>를 선택합니다.</li><li>폴더 칸에 <code>$WorkSpace/Verification</code>을 넣거나 <strong>폴더 찾기</strong>로 TB 상위 폴더를 고릅니다. 수집 이름은 <code>my_tb</code>로 시작해도 됩니다.</li><li><strong>제외 폴더</strong>에서 체크한 경로를 확인하고 <strong>선택 적용 → 대상 확인 → 수집 시작</strong>을 누릅니다.</li></ol>
 <p>하위 폴더의 <code>.sv</code>, <code>.svh</code>, <code>.v</code>, <code>.vh</code>를 읽습니다. 원본은 그대로 두며 filelist나 AI 연결은 필요 없습니다.</p>
-<details class="photos" id="qtintake"><summary>TB 수집 화면 보기</summary><figure><a class="zoom" href="qtintake.png" aria-label="TB 수집 크게 보기"><img loading="lazy" src="qtintake.png" width="610" height="420" alt="대상 확인 후 수집 시작을 누릅니다. 화면에는 합성 TB를 사용했습니다"></a><figcaption>대상 확인 후 수집 시작을 누릅니다. 화면에는 합성 TB를 사용했습니다 · 클릭해서 확대</figcaption></figure></details>
-<div class="next"><a href="#performance">수집이 오래 걸릴 때 →</a><a href="#collect">변경분만 반영할 때 →</a></div>
+<div class="next"><a href="#folders">폴더 제외 설정 →</a><a href="#performance">수집이 오래 걸릴 때 →</a><a href="#collect">변경분만 반영할 때 →</a></div>
 </div>
 <span id="discover" data-topic="inspect"></span>
 <div class="step" id="inspect"><h3><span>3</span>수집 결과 읽기</h3>
@@ -128,10 +134,12 @@ python -B -m theseus desktop --ui qt</code></pre></div>
 <details class="bundle" id="other"><summary>다른 테스트와 변경분</summary>
 <details id="more"><summary>다른 옵션과 비교하기</summary>
 <p>같은 클래스에서 옵션 하나만 다른 두 번째 등록명을 입력하고 <strong>Flow 분석</strong>을 누르세요. 두 번째 탭의 <strong>비교</strong>에서 첫 번째 탭을 기준으로 선택합니다. 달라진 인자를 찾고 <strong>실행 조건</strong>에서 그 인자를 읽는 분기까지 대조하세요. 소스가 같으면 다시 수집할 필요가 없습니다.</p>
+
 </details>
 <span id="coverage" data-topic="testcase"></span>
 <details id="testcase"><summary>목록으로 여러 건 분석하기</summary>
 <ul><li>등록명이 여러 개라면 UTF-8 텍스트 파일에 한 줄에 하나씩 공백 없는 등록명을 넣으세요. <code>srun</code>은 뺍니다. CSV나 TSV라면 <code>test_id</code> 열을 사용하세요.</li><li>먼저 mconf를 설정하고 왼쪽 <strong>목록 열기 → 목록 분석</strong>을 누릅니다. <strong>미연결</strong>을 고르면 연결되지 않은 행부터 볼 수 있습니다. 한 행을 두 번 누르면 해당 시나리오가 열립니다.</li><li>목록 분석 후 <strong>결과 → 검증 공백 → 지도 갱신</strong>에서 부족한 근거를 골라 그룹을 두 번 누르면 해당 등록 행으로 돌아갑니다.</li></ul>
+
 </details>
 <span id="filelist" data-topic="collect"></span>
 <details id="collect"><summary>변경분 반영하기</summary>
@@ -140,6 +148,7 @@ python -B -m theseus desktop --ui qt</code></pre></div>
 <tr><th scope="row">mconf 규칙</th><td data-label="필요한 작업"><strong>Flow 분석</strong> 또는 <strong>목록 분석</strong>으로 다시 풉니다. 최상위 파일을 바꿨다면 <strong>목록 열기</strong>부터 다시 하세요. 터미널 환경을 바꿨다면 그 셸에서 GUI를 다시 여세요.</td></tr>
 <tr><th scope="row">SV 파일 추가·수정·삭제, 폴더 안의 등록 목록 변경</th><td data-label="필요한 작업"><strong>TB · mconf</strong>에서 현재 수집본을 골라 상단 <strong>변경분 반영</strong>을 누릅니다. 작업 이력의 재사용 수를 보고 등록명을 다시 분석합니다.</td></tr>
 <tr><th scope="row">특정 빌드의 파일 선택과 include 순서</th><td data-label="필요한 작업">해당 빌드의 실제 작업 폴더와 파일 목록이 있을 때 <strong>TB 수집 → 컴파일 -f</strong> 또는 <strong>컴파일 -F</strong>를 사용합니다.</td></tr></tbody></table>
+
 </details>
 </details>
 <details class="bundle" id="problems"><summary>설치와 문제 해결</summary>
@@ -156,6 +165,7 @@ TMPDIR="$PWD/work/tmp" PIP_DISABLE_PIP_VERSION_CHECK=1 python -B -m pip install 
 <div class="snippet"><div><span>터미널</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>cd "${WorkSpace:?}/Automation/Theseus-main" &amp;&amp;
 export PYTHONPATH="$PWD/work/qt37${PYTHONPATH:+:$PYTHONPATH}" &amp;&amp;
 python -B -m theseus desktop --ui qt</code></pre></div>
+
 </details>
 <details id="unlinked"><summary>파일 누락과 미연결</summary>
 <table><thead><tr><th scope="col">증상</th><th scope="col">먼저 해볼 일</th></tr></thead><tbody>
@@ -164,6 +174,7 @@ python -B -m theseus desktop --ui qt</code></pre></div>
 <tr><th scope="row">등록명이 미연결이에요</th><td data-label="먼저 해볼 일"><strong>작업 이력</strong>의 오류를 보고 아래 mconf 확인 명령으로 규칙을 먼저 풉니다. <code>UVM_TESTNAME</code>이 맞다면 <strong>TB에서 찾기</strong>로 그 클래스와 빌드를 확인하세요.</td></tr>
 <tr><th scope="row">분석한 조건이 기대와 달라요</th><td data-label="먼저 해볼 일"><strong>실행 조건</strong>의 규칙 파일·행과 실제 실행 스크립트의 인자 순서를 대조하세요. 두 자료에서 처음 달라진 인자를 찾습니다.</td></tr>
 <tr><th scope="row">검사 코드가 안 보여요</th><td data-label="먼저 해볼 일"><strong>실행 조건</strong> 아래의 외부 검사·약화 후보에서 라이브러리, scoreboard, SVA, waiver 관련 파일과 행을 보세요. 실제 인스턴스와 적용 조건을 원본에서 대조합니다.</td></tr></tbody></table>
+
 </details>
 <span id="cli" data-topic="mconf"></span>
 <details id="mconf"><summary>mconf 선택과 인자 확인</summary>
@@ -177,22 +188,27 @@ read -r -p 'TESTCASE 한 줄 입력 &gt; ' TC &amp;&amp;
 read -r -p '최상위 mconf 파일의 절대 경로 &gt; ' RULES &amp;&amp;
 python -B -m theseus mconf-resolve "$TC" --mconfdir "$(dirname "$RULES")" --mconffile "$(basename "$RULES")"</code></pre></div>
 <p>명시한 파일이 예상과 다르면 <code>SRUN_USER_OPTS</code>의 mconf 관련 키를 먼저 보세요. 해당 키가 직접 지정한 값보다 우선합니다. 기본 설정은 <code>SRUN_MCONF_DIR</code>과 <code>SRUN_MCONF_FILE</code>입니다. 미등록 옵션은 자동으로 plusarg로 바뀌지 않습니다.</p>
+
 </details>
 <details id="performance"><summary>수집이 오래 걸릴 때</summary>
 <p>중단된 DB는 <code>.manager</code> 폴더와 <code>-journal</code>, <code>-wal</code>, <code>-shm</code> 파일이 있으면 원래 위치에 함께 두세요. 수집을 다시 시작하면 폴더 목록을 처음부터 대조합니다. 저장된 파일 분석은 재사용하며, 중단된 수집본의 근거 대조와 해시 계산, 색인은 다시 진행합니다. DB가 두 개면 한 번에 하나만 열어 진행하세요.</p>
 <p><strong>성능 상세</strong>에서 소스 읽기, SV 파싱, 캐시 저장, 관계 색인 중 어디에 시간이 쓰이는지 확인하세요. 완료 수가 늘어나는지와 상위 파일의 크기를 함께 보세요. 대형 소스 한 개를 처리하거나 파일 처리가 끝난 뒤 관계를 저장할 때는 건수가 잠시 그대로일 수 있습니다. 완료 후에는 <strong>작업 이력</strong>에서 새로 분석한 수와 재사용 수를 대조합니다.</p>
+
 </details>
 <span id="database" data-topic="readonly"></span>
 <details id="readonly"><summary>기존 DB 쓰기 오류</summary>
 <p><code>attempt to write a readonly database</code>가 나오면 파일과 상위 폴더의 쓰기 권한을 모두 확인합니다. 원본 TB나 홈 아래 DB라면 <strong>작업용 사본</strong> 선택 창에서 새 이름을 입력합니다. 기존 DB와 저널 파일은 그대로 보존하세요.</p>
+
 </details>
 <details id="crash"><summary>창이 열리지 않거나 종료될 때</summary>
 <p>VNC 안에서 <code>echo &quot;$DISPLAY&quot;</code>를 확인하고 아래 명령으로 이전 탭 복원 없이 기동합니다. <code>xcb</code> 오류면 Qt가 사용할 시스템 라이브러리를 확인하세요. <code>segmentation fault</code>가 반복되면 마지막 진단 단계와 예외 첫 줄을 사내에 기록합니다. 수집을 계속하려면 기존 Tk 화면을 <code>python -B -m theseus desktop --ui tk --safe-display</code>로 열 수 있습니다.</p>
 <div class="snippet"><div><span>터미널</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>python -B -X faulthandler -m theseus desktop --ui qt --no-restore --diagnose</code></pre></div>
+
 </details>
 <details id="fonts"><summary>VNC에서 글자가 작거나 흐릴 때</summary>
 <p>VNC 뷰어의 화면 배율과 원격 해상도를 먼저 확인합니다. 아래 명령으로 Qt 배율만 바꿔 <strong>원본 SV</strong>의 한글과 <code>I</code>, <code>l</code>, <code>1</code>을 비교하세요.</p>
 <div class="snippet"><div><span>터미널</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>QT_SCALE_FACTOR=1.25 python -B -m theseus desktop --ui qt</code></pre></div>
+
 </details>
 </details>
 <details class="bundle" id="next-actions"><summary>분석 다음 단계</summary>
@@ -201,10 +217,12 @@ python -B -m theseus mconf-resolve "$TC" --mconfdir "$(dirname "$RULES")" --mcon
 <details id="edit"><summary>편집과 Sequence 생성</summary>
 <p>검사에 영향을 주는 입력 하나를 고릅니다. 오른쪽 <strong>선택 호출</strong>에서 값을 바꾸고 <strong>변경</strong>을 누르거나 <strong>변경 요청 → 미리보기</strong>를 사용합니다. 하단 <strong>변경 검토</strong>에서 변경 범위와 검사 영향을 본 뒤 <strong>초안에 적용</strong>합니다. <strong>저장 → Sequence 생성</strong>을 누르고 <strong>작업 이력</strong>에서 생성 경로를 확인합니다.</p>
 <figure><a class="zoom" href="qtreview.png" aria-label="변경 검토 크게 보기"><img loading="lazy" src="qtreview.png" width="1360" height="925" alt="검사에 미치는 영향과 재컴파일 필요성을 적용 전에 확인합니다"></a><figcaption>검사에 미치는 영향과 재컴파일 필요성을 적용 전에 확인합니다 · 클릭해서 확대</figcaption></figure>
+
 </details>
 <details id="trace"><summary>오너 결과에서 실패 회차 찾기</summary>
 <p><strong>실행 가져오기</strong>에서 해당 생성본으로 실행한 결과 JSON 또는 TH4 로그를 고릅니다. <strong>실행 · 이슈</strong>에서 실행을 두 번 눌러 당시 생성본을 열고 <strong>실행 추적</strong>에서 실패 회차를 선택하세요. 기대값과 관측값, Transaction, Sample, 원본과 생성 코드 위치를 확인합니다. <strong>Coverage</strong>에서는 검사에 도달한 수와 판정한 수를 따로 봅니다.</p>
 <figure><a class="zoom" href="qttrace.png" aria-label="실패 회차 크게 보기"><img loading="lazy" src="qttrace.png" width="1360" height="925" alt="실패한 회차의 근거와 실행에 쓴 코드가 함께 열립니다"></a><figcaption>실패한 회차의 근거와 실행에 쓴 코드가 함께 열립니다 · 클릭해서 확대</figcaption></figure>
+
 </details>
 </details></section>
     <footer>Theseus &nbsp; / &nbsp; 0.49.0rc4.dev1 <a href="#top">맨 위로 ↑</a></footer>
