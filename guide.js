@@ -135,8 +135,8 @@ function reveal() {
   let target = document.getElementById(id) || document.getElementById(id.replace(/-item-\d+$/, ""));
   if (!target) return;
   if (target.dataset.topic) target = document.getElementById(target.dataset.topic);
-  const content = target.matches("main section:not(#start)") ? target.querySelector("details") : target;
-  for (let el = content; el; el = el.parentElement) {
+  // Reveal the requested item, leaving optional commands inside a linked section collapsed.
+  for (let el = target; el; el = el.parentElement) {
     if (el.tagName === "DETAILS") el.open = true;
   }
   target.scrollIntoView({block: "start"});

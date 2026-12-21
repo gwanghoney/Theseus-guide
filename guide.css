@@ -110,6 +110,7 @@ code{font: .92em/1.6 ui-monospace,"Cascadia Code",Consolas,monospace;background:
 .copy{background:#293652;color:white;padding:3px 13px;font-size:13px}
 pre{margin:0;padding:18px 20px;overflow-x:auto;line-height:1.54;tab-size:4}
 pre code{font-size:14px;color:inherit;background:none;padding:0}
+#first-db>.snippet pre{white-space:pre-wrap}
 figure{margin:24px 0}
 .step figure img{max-height:395px;height:auto;width:auto}
 .step figure .zoom{margin-inline:0}
