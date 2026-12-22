@@ -119,7 +119,7 @@ function paragraphId(topic, text) {
   for (let n = 2; document.getElementById(id); ++n) id = base + "-" + n;
   return id;
 }
-const entries = all("section h2,section h3,section summary,section p,section li,section tbody tr,section pre").map(el => {
+const entries = all("section h2,section h3,section h4,section summary,section p,section li,section tbody tr,section pre").map(el => {
   const section = el.closest("section");
   const topic = el.closest("#start details, .step") || section;
   const title = topic.querySelector("h2,h3,summary").lastChild.textContent;

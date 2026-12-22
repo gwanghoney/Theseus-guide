@@ -68,6 +68,7 @@ section{margin-top:44px}
 section h2{display:flex;align-items:baseline;gap:15px;border-bottom:1px solid var(--line);font-size:28px;padding-bottom:15px;margin:0 0 24px}
 section h2 span{font:600 18px ui-monospace,monospace;letter-spacing:0;color:var(--brand)}
 h3{font-size:21px;margin:32px 0 12px}
+h4{font-size:18px;margin:26px 0 10px;color:var(--ink)}
 .step h3{display:flex;align-items:center;gap:11px}
 .step h3 span{display:grid;place-items:center;min-width:30px;height:30px;border-radius:50%;background:var(--tint);color:var(--brand);font:700 15px/1 ui-monospace,monospace}
 #start>h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0;margin:0;border:0}
