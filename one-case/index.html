@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TESTCASE 한 건 확인하기 · Theseus Phase 4</title>
+<meta name="description" content="실행 조건, 시나리오, 검사 원본을 대조하는 방법과 Phase 5를 논의할 기준을 한 장에 정리했습니다.">
+<style>
+* {box-sizing:border-box}
+:root {--bg:#fff;--ink:#17243e;--text:#394964;--muted:#536582;--rule:#dce3ef;--panel:#f4f6fc;--blue:#3748c6;--green:#006f6c;--tint:#eaf7f4;color-scheme:light}
+@media(prefers-color-scheme:dark){
+  :root {--bg:#101625;--ink:#f1f4ff;--text:#d1d9ed;--muted:#a6b5ce;--rule:#34435d;--panel:#192339;--blue:#b1baff;--green:#6fe2d8;--tint:#113534;color-scheme:dark}
+}
+body {color:var(--text);background:var(--bg);margin:0;font:16px/1.63 -apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+header,main {max-width:1190px;margin:auto;padding:0 clamp(20px,4vw,48px)}
+header,.heading,footer,.logo {display:flex;align-items:center;justify-content:space-between;gap:12px}
+header {height:66px;font-size:14px}
+.logo {font-weight:750;color:var(--ink);font-size:21px;letter-spacing:-.6px;gap:8px}
+svg,a {color:var(--blue)}
+a {text-decoration:none;font-weight:650}
+a:hover {text-decoration:underline;text-underline-offset:4px}
+:focus-visible {outline:3px solid var(--blue);outline-offset:4px}
+h1,h2,p {margin:0}
+h1,h2,strong {color:var(--ink)}
+h1 {font-size:clamp(27px,4vw,40px);letter-spacing:-1.5px;line-height:1.25;margin:7px 0 12px}
+h2 {font-size:21px;letter-spacing:-.55px;line-height:1.42}
+.top {border-top:1px solid var(--rule);padding:19px 0 16px}
+.phase,output {color:var(--green);font-size:14px;font-weight:700}
+.help {display:flex;flex-wrap:wrap;gap:6px 28px;background:var(--panel);padding:12px 18px;border-radius:10px;font-size:14px}
+.columns {display:grid;grid-template-columns:1.23fr 1fr;gap:clamp(24px,4vw,52px);margin:25px 0 20px}
+.heading {margin-bottom:6px}
+label {display:grid;grid-template-columns:22px 1fr;gap:12px;padding:15px 0;cursor:pointer}
+label+label {border-top:1px solid var(--rule)}
+input {width:20px;height:20px;accent-color:var(--green);margin:3px 0 0;cursor:pointer}
+label strong {font-size:17px;display:block;margin-bottom:3px}
+label:hover strong {color:var(--blue)}
+label:has(input:checked) strong {color:var(--green)}
+form {margin:0}
+#tip {color:var(--green);background:var(--tint);padding:12px 16px;border-radius:9px;font-size:14px;font-weight:600}
+aside {border-left:1px solid var(--rule);padding-left:clamp(22px,3vw,38px)}
+aside p {margin-top:8px}
+aside h2:not(:first-child) {margin-top:20px}
+ol {padding:0;list-style:none;counter-reset:checks;margin:10px 0 14px}
+li {counter-increment:checks;padding-left:28px;position:relative;margin:9px 0}
+li::before {content:counter(checks,decimal-leading-zero);font:bold 14px/1.9 ui-monospace,monospace;color:var(--blue);position:absolute;left:0}
+.next {padding-top:12px;border-top:1px solid var(--rule)}
+.next strong {color:var(--green)}
+footer {border-top:1px solid var(--rule);padding:15px 0 24px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+@media(max-width:800px){
+  .columns {display:block;margin:22px 0}
+  aside {margin-top:25px;border:0;padding:21px 0 0;border-top:1px solid var(--rule)}
+  .help {display:block;padding:12px 14px}
+  .help span {display:block}
+  .help span+span {margin-top:7px}
+  header {height:56px}
+  .top {padding:19px 0 16px}
+  label {gap:10px}
+}
+@media print{
+  :root {--ink:#000;--blue:#162d66;--green:#07524a;--text:#222;--muted:#555;--bg:white}
+  body {font-size:10pt}
+  header,main {padding:0}
+  .columns {display:block;margin:10px 0}
+  aside {margin-top:15px;border:0;padding:0}
+  label {padding:7px 0}
+  header,.top,footer {padding:4px 0;height:auto}
+  h1 {font-size:21pt}
+}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="../index.html"><svg width="27" height="27" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M0 3h32l-6 9H6ZM7 15h8v15Zm10 0h8l-8 15Z"/></svg>Theseus</a>
+  <a href="../index.html#analyze">분석 방법 보기 →</a>
+</header>
+<main>
+  <div class="top">
+    <p class="phase">Phase 4 · 실사용 평가 중</p>
+    <h1>TESTCASE 한 건 확인하기</h1>
+    <p><strong>직전 분석</strong>에 <strong>연결 1건</strong>이 보이면 완료 행을 두 번 누르세요. <strong>분석 완료</strong>는 TB 연결 상태입니다. PASS·FAIL은 실행 결과에서 봅니다.</p>
+  </div>
+  <div class="help">
+    <span><strong>0 / 1건에서 오래 걸리면</strong>　<a href="../index.html#qttiming">성능 상세</a>에서 가장 긴 단계와 시간을 보세요.</span>
+    <span><strong>미연결이면</strong>　해당 행 → <a href="../index.html#qtunlinked">사유 전체</a>에서 첫 오류를 보세요.</span>
+  </div>
+  <div class="columns">
+    <section aria-labelledby="review">
+      <div class="heading"><h2 id="review">원본과 맞는 항목을 체크하세요</h2><output id="count" hidden></output></div>
+      <form autocomplete="off">
+        <label><input type="checkbox"><span><strong>실행 조건 · 의도한 테스트인가?</strong>
+          DE와 UVM_TESTNAME을 확인하세요. <b>전개 경로</b>에서 옵션 하나를 골라 define·plusarg가 mconf 규칙과 맞는지 보세요. 실행 스크립트가 있다면 최종 인자도 대조하세요.</span></label>
+        <label><input type="checkbox"><span><strong>시나리오 · 어떤 순서로 실행되는가?</strong>
+          진입 Phase와 첫 Sequence를 확인하고 호출을 두 번 누르세요. 자극·대기·관측 순서를 원본 SV와 대조하세요. 분기·반복·병렬 합류가 있으면 조건도 확인하세요.</span></label>
+        <label><input type="checkbox"><span><strong>Intent → 원본 SV · 무엇을 검사하는가?</strong>
+          원본에서 중요한 검사 하나를 먼저 고르세요. <b>Intent</b>에서 그 행을 두 번 누르고 <b>원본 SV</b>의 <b>&gt;</b> 줄에서 검사 조건, 관측 시점, 기대값을 대조하세요.</span></label>
+      </form>
+      <p id="tip" aria-live="polite">다르거나 빠진 곳이 있으면 최초 차이만 기록하세요. 화면 이름, 원본 파일·행, 기대한 내용과 실제 표시를 남기면 됩니다.</p>
+    </section>
+    <aside aria-labelledby="phase">
+      <h2 id="phase">현재 구현 범위</h2>
+      <p>TB 수집·증분 갱신부터 at_rest·mconf 기반 Flow와 Intent 복원, 시각·문장 편집, Sequence 생성, 실패 추적까지 합성 TB로 검증했습니다.</p>
+      <h2>Phase 5를 논의할 시점</h2>
+      <p>아래 세 가지를 <strong>실제 TB</strong>에서 확인한 뒤 결정합니다.</p>
+      <ol>
+        <li>같은 클래스의 <strong>다른 옵션</strong>과 <strong>다른 IP</strong>에서도 분기와 검사가 각각의 원본과 일치합니다.</li>
+        <li>직렬 단계와 병렬 분기를 추가해도 기존 검사가 유지됩니다. <a href="../index.html#edit">저장 후 재생성</a>하면 같은 입력에서 같은 SV가 나옵니다.</li>
+        <li>DV 오너의 빌드·실행 결과에서 <a href="../index.html#trace">실패 회차</a>를 고르면 당시 저장본·생성본, 원본 SV 위치, 기대값과 관측값을 찾을 수 있습니다.</li>
+      </ol>
+      <p class="next"><strong>Phase 5 제안</strong>　Coverage를 바탕으로 누락된 테스트 후보를 자동 생성하고 중복을 줄입니다. 운영 회귀 전환은 별도로 결정합니다.</p>
+    </aside>
+  </div>
+  <footer><span>체크는 이 화면에서만 사용합니다. DB는 바뀌지 않습니다.</span><a href="../index.html#intent">검사 대조 화면 보기 →</a></footer>
+</main>
+<script>
+const checks = Array.from(document.querySelectorAll("input"));
+const counter = document.getElementById("count");
+const note = document.getElementById("tip");
+const first = note.textContent;
+function update() {
+  const checked = checks.filter(box => box.checked).length;
+  counter.hidden = false;
+  counter.textContent = checked + " / " + checks.length;
+  note.textContent = checked === checks.length
+    ? "이 한 건의 정적 대조를 마쳤습니다. 다음은 같은 클래스에서 옵션 하나만 다른 행을 골라 달라진 분기와 검사를 비교하세요."
+    : first;
+}
+document.querySelector("form").addEventListener("change",update);
+window.addEventListener("pageshow",update);
+update();
+</script>
+</body>
+</html>

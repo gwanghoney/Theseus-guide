@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="기존 Theseus DB에서 at_rest 등록 목록을 열고 DE와 블록별로 TESTCASE를 선택해 실행 조건, 시나리오와 검사를 원본 SV에 대조하세요.">
+  <meta name="description" content="기존 Theseus DB에서 at_rest 등록 목록을 열고 SHEET, 블록 계열, 원본 IP 순으로 TESTCASE를 찾아 시나리오와 검사를 원본 SV에 대조하세요.">
   <title>Theseus · 기존 DB에서 at_rest와 TESTCASE 분석</title>
   <link rel="stylesheet" href="./guide.css?v=e31c84adfc">
   <script defer src="./guide.js?v=c861f5d5c9"></script>
@@ -48,21 +48,22 @@
       <div>
         <span class="eyebrow">HPC &nbsp; / &nbsp; VNC &nbsp; / &nbsp; PyQt5<span class="mobile-version"> · 0.49.0rc4.dev1</span></span>
         <h1>기존 DB에서<br>TESTCASE 분석</h1>
-        <p>수집한 DB를 그대로 열고 <strong>분석 현황</strong>에서 블록·담당자·DE 카드를 고르세요. 한 행을 선택해 <strong>선택 분석 1건</strong>을 누르고, 완료된 행을 두 번 누르면 Flow가 열립니다.
+        <p>기존 DB를 열고 <strong>분석 현황 → SHEET → 블록 계열 → 원본 IP</strong> 순으로 들어가세요. 한 행을 골라 <strong>선택 분석 1건</strong>을 누르고, 완료된 행을 두 번 누르면 Flow가 열립니다.
 </p>
         <div class="routes">
-          <a class="primary" href="#at-rest">at_rest 불러오기 <span aria-hidden="true">→</span></a>
+          <a class="primary" href="./one-case/index.html">한 건 확인표 · Phase 5 기준 <span aria-hidden="true">→</span></a>
+          <a href="#at-rest">at_rest 불러오기</a>
           <button type="button" id="quick-copy" aria-live="polite" hidden>GUI 실행 명령 복사</button>
         </div>
       </div>
       <div class="preview">
-        <a class="zoom" href="qtatrest.png" aria-label="블록별 분석 현황 크게 보기"><img width="1280" height="890" src="qtatrest.png" alt="블록별 Flow 분석률과 완료 건수"></a>
-        <div><button aria-pressed="true" data-image="qtatrest.png">분석 현황</button><button aria-pressed="false" data-image="qtidefines.png">idefines</button><button aria-pressed="false" data-image="qtrow.png">한 건 분석</button><button aria-pressed="false" data-image="qtflow.png">시나리오</button></div>
+        <a class="zoom" href="qtsheet.png" aria-label="SHEET 분석 현황 크게 보기"><img width="1280" height="860" src="qtsheet.png" alt="SHEET별 Flow 분석률과 완료 건수"></a>
+        <div><button aria-pressed="true" data-image="qtsheet.png">SHEET</button><button aria-pressed="false" data-image="qtfamily.png">블록 계열</button><button aria-pressed="false" data-image="qtrow.png">한 건 분석</button><button aria-pressed="false" data-image="qtflow.png">시나리오</button></div>
       </div>
     </div>
     <div class="shortcuts">
       <a href="#launch">기존 DB 열기 <span>↗</span></a>
-      <a href="#pom">POM 자동 분류 <span>↗</span></a>
+      <a href="#sheet">SHEET 탐색 <span>↗</span></a>
       <a href="#analyze">한 건 분석 <span>↗</span></a>
       <a href="#terminal">처음 수집하기 <span>↗</span></a>
     </div>
@@ -76,19 +77,26 @@ python -B -m theseus desktop --ui qt</code></pre></div>
 <div class="next"><a href="#terminal">처음 수집할 때 →</a><a href="#resume">수집이 중단됐을 때 →</a><a href="#crash">창이 안 열릴 때 →</a></div>
 </div>
 <div class="step" id="at-rest"><h3><span>2</span>at_rest 등록 목록 불러오기</h3>
-<p><strong>분석 현황</strong> 왼쪽 위에서 프로젝트와 EVT를 확인하세요. <strong>블록별</strong>, <strong>담당자별</strong>, <strong>DE별</strong>에서 카드를 누르면 해당 TESTCASE만 열립니다. 전체를 보려면 <strong>TESTCASE → 초기화</strong>를 누르세요. 수집한 TB가 있는 DB는 저장된 목록을 먼저 열고, 해당 목록이 없으면 준비된 셸에서 자동으로 조회합니다.</p>
+<p><strong>분석 현황</strong> 왼쪽 위에서 프로젝트와 EVT를 확인하세요. 수집한 TB가 있는 DB는 저장된 목록을 먼저 열고, 해당 목록이 없으면 준비된 셸에서 자동으로 조회합니다.</p>
 <table><thead><tr><th scope="col">지금 화면</th><th scope="col">할 일</th></tr></thead><tbody>
 <tr><th scope="row">목록이 비었거나 대상이 다름</th><td data-label="할 일"><strong>설정 → 조회 대상</strong>에서 프로젝트와 EVT를 입력하고 <strong>불러오기</strong>를 누릅니다. 셸의 <code>PROJECT_NAME</code>과 <code>HDL_REVISION</code>에서 기본값을 가져옵니다. <code>EVT2_RC1</code>이면 EVT 칸에 <code>EVT2</code>를 씁니다.</td></tr>
 <tr><th scope="row">등록 목록을 새로 받아야 함</th><td data-label="할 일"><strong>at_rest 갱신</strong>을 누릅니다. TESTCASE와 POM을 함께 갱신합니다. TB 파일이 그대로면 재수집할 필요가 없습니다.</td></tr>
 <tr><th scope="row">TB 클래스나 Sequence가 보임</th><td data-label="할 일"><strong>at_rest 보기</strong>로 돌아가세요. 처음이면 <strong>at_rest 조회</strong>를 누릅니다.</td></tr>
 <tr><th scope="row">at_rest 실행이 안 됨</th><td data-label="할 일">평소 at_rest를 쓰는 셸에서 GUI를 다시 여세요. 저장한 meta 응답 JSON이 있으면 <strong>목록 열기</strong>에서 선택할 수 있습니다.</td></tr></tbody></table>
 <p><strong>Flow 분석률</strong>은 분석 대상 중 Flow를 열 수 있는 행의 비율입니다. 같은 이름도 등록 행별로 셉니다. <strong>미분석</strong>은 아직 처리하지 않은 행, <strong>미연결</strong>은 분석을 시도했지만 Flow를 찾지 못한 행입니다. 상단의 <strong>분석 완료</strong>, <strong>미분석</strong>, <strong>미연결</strong> 숫자를 누르면 해당 행만 열립니다. 검사 PASS 여부는 실행 결과에서 확인하세요.</p>
-<details class="photos" id="qtatrest"><summary>분석 현황 화면 보기</summary><figure><a class="zoom" href="qtatrest.png" aria-label="분석 현황 크게 보기"><img loading="lazy" src="qtatrest.png" width="1280" height="890" alt="합성 등록 행의 블록별 분석률과 완료 건수"></a><figcaption>합성 등록 행의 블록별 분석률과 완료 건수 · 클릭해서 확대</figcaption></figure></details>
+<h4 id="sheet">SHEET 탐색</h4>
+<ol><li><strong>SHEET</strong>에서 작업할 시트를 누르세요. 시트 안에서 <strong>블록 계열</strong>을 고르면 <strong>원본 IP</strong> 카드가 나옵니다. IP를 누르면 해당 TESTCASE만 열립니다. <strong>IP 없음</strong>은 바로 목록으로 연결됩니다.</li><li>시트나 계열 전체를 보려면 <strong>TESTCASE N건 보기</strong>를 누르세요. 상단 경로에서 시트 이름을 누르면 다른 계열을 고를 수 있습니다. <strong>SHEET 전체</strong>는 첫 화면으로 돌아갑니다.</li><li>목록에서 <strong>범위 해제</strong>를 누르면 검색어와 다른 필터는 유지됩니다. <strong>초기화</strong>는 모두 지웁니다. 등록 당시의 IP 표기는 표의 <strong>블록</strong> 칸에 마우스를 올려 확인하세요.</li></ol>
+<details class="photos" id="qtsheet"><summary>SHEET 화면 보기</summary><figure><a class="zoom" href="qtsheet.png" aria-label="SHEET 크게 보기"><img loading="lazy" src="qtsheet.png" width="1280" height="860" alt="합성 등록 목록에서 시트별 진행률과 계열 수를 확인합니다"></a><figcaption>합성 등록 목록에서 시트별 진행률과 계열 수를 확인합니다 · 클릭해서 확대</figcaption></figure></details>
+<p><code>20_DSU</code>는 <strong>DSU</strong>로, <code>USI__UART__…</code>와 <code>UART__UART__…</code>는 <strong>UART 계열</strong>로 표시합니다. 원본 IP는 그대로 남습니다. <code>BLK_A/BLK_B</code>와 <code>BLK_B/BLK_A</code>는 같은 조합이고 <code>BLK_A/BLK_C</code>는 별개입니다. 경로와 축약은 통째로 유지하며 복합 블록도 등록 한 행을 한 번만 셉니다.</p>
+<details class="photos" id="qtfamily"><summary>블록 계열 화면 보기</summary><figure><a class="zoom" href="qtfamily.png" aria-label="블록 계열 크게 보기"><img loading="lazy" src="qtfamily.png" width="1280" height="860" alt="합성 IO 시트에서 경로, 복합 블록, 축약, 인터페이스 계열과 빈 IP를 구별합니다"></a><figcaption>합성 IO 시트에서 경로, 복합 블록, 축약, 인터페이스 계열과 빈 IP를 구별합니다 · 클릭해서 확대</figcaption></figure></details>
+<p>저장한 목록에 SHEET가 있으면 재수집 없이 바로 열립니다. 일부 행에만 값이 없으면 <strong>SHEET 없음</strong>에 모입니다. 모든 행에 SHEET가 없으면 <strong>블록별</strong> 또는 <strong>DE별</strong>로 열립니다. 담당자나 DE를 기준으로 찾을 때는 <strong>담당자별</strong>, <strong>DE별</strong> 탭을 쓰세요.</p>
 <h4 id="de">DE 묶음과 개별 탭</h4>
 <p><strong>DE별</strong>에서 <code>AAA</code>와 <code>AAA_iesnlp</code>가 함께 있으면 <strong>AAA</strong> 카드 하나에 합계가 나옵니다. 카드를 누르면 <strong>AAA 전체</strong>가 열립니다. 표 위에서 <strong>AAA</strong> 또는 <strong>AAA_iesnlp</strong>를 눌러 한쪽만 보세요. 분석할 때는 각 행의 원래 DE를 사용합니다.</p>
+<p><strong>PA</strong> 필터는 원본 DE 이름을 봅니다. 대소문자 구분 없이 <code>iesnlp</code>가 들어가면 <strong>PA</strong>, 그 외에는 <strong>NONPA</strong>입니다. <code>AAA_iesnlp</code>와 <code>uartiesnlp</code>는 PA, <code>AAA</code>는 NONPA입니다. 클래스명과 옵션은 이 분류에 쓰지 않습니다. 기존 DB도 다시 열면 적용됩니다.</p>
 <details class="photos" id="qtde"><summary>DE별 탭 화면 보기</summary><figure><a class="zoom" href="qtde.png" aria-label="DE별 탭 크게 보기"><img loading="lazy" src="qtde.png" width="890" height="570" alt="합성 목록에서 AAA 전체는 3건이고 NONPA 필터를 적용한 표에는 2건이 보입니다"></a><figcaption>합성 목록에서 AAA 전체는 3건이고 NONPA 필터를 적용한 표에는 2건이 보입니다 · 클릭해서 확대</figcaption></figure></details>
 <h4 id="pom">POM 자동 분류</h4>
-<p><strong>at_rest 조회</strong>나 <strong>at_rest 갱신</strong>을 누르면 같은 프로젝트와 EVT의 POM도 함께 읽습니다. <strong>분석 현황 → 블록별</strong>에서 카드를 누르세요. 따로 열을 고를 필요가 없습니다.</p>
+<p><strong>at_rest 조회</strong>나 <strong>at_rest 갱신</strong>을 누르면 같은 프로젝트와 EVT의 POM도 함께 읽습니다. 아래 기준은 <strong>분석 현황 → 블록별</strong>과 표의 <strong>블록</strong> 필터에 적용됩니다. SHEET 화면은 등록된 IP를 기준으로 유지됩니다.</p>
+<details class="photos" id="qtatrest"><summary>블록별 화면 보기</summary><figure><a class="zoom" href="qtatrest.png" aria-label="블록별 크게 보기"><img loading="lazy" src="qtatrest.png" width="1280" height="890" alt="합성 등록 행의 블록별 분석률과 완료 건수"></a><figcaption>합성 등록 행의 블록별 분석률과 완료 건수 · 클릭해서 확대</figcaption></figure></details>
 <table><thead><tr><th scope="col">등록 행에 있는 정보</th><th scope="col">블록을 정하는 방법</th></tr></thead><tbody>
 <tr><th scope="row"><code>BLK</code>, <code>BLOCK</code> 등 등록 블록</th><td data-label="블록을 정하는 방법">등록한 블록을 그대로 씁니다.</td></tr>
 <tr><th scope="row">등록 블록이 비어 있고 <code>IP</code>가 있음</th><td data-label="블록을 정하는 방법">IP 이름으로 묶습니다.</td></tr>
@@ -115,6 +123,8 @@ python -B -m theseus desktop --ui qt</code></pre></div>
 </div>
 <div class="step" id="analyze"><h3><span>4</span>TESTCASE 한 건 분석</h3>
 <ol><li><strong>TESTCASE</strong>에서 등록명의 일부를 검색하고 <strong>DE · PA · 블록 · 담당자</strong> 필터를 조합하세요. 필터를 펼치면 각 그룹의 완료 건수와 전체 건수, 비율이 나옵니다. <strong>모든 상태 → 미분석</strong>으로 남은 건만 볼 수 있습니다.</li><li>같은 이름이면 <strong>RTID</strong>와 마우스를 올렸을 때 나오는 원래 행 번호를 확인합니다. 한 행을 고르고 <strong>선택 분석 1건</strong>을 누르세요. 필터 결과의 분석률은 표 바로 위에서, 전체 분석 대상의 분석률은 화면 상단에서 확인합니다.</li><li><strong>분석 완료</strong> 행을 두 번 누르거나 <strong>Flow 열기</strong>를 누르세요. <strong>실행 조건</strong>에서 <code>UVM_TESTNAME</code>, 진입 Phase, define, plusarg를 확인합니다. <strong>TESTCASE</strong>로 돌아가면 기존 선택과 탭이 유지됩니다.</li></ol>
+<p>하단 <strong>직전 분석</strong>은 방금 처리한 행의 연결·미연결 건수입니다. <strong>미연결</strong> 행을 누르면 표 아래에 사유가 표시됩니다. <strong>사유 전체</strong>를 누르거나 그 행을 두 번 누르면 긴 사유와 등록 정보를 읽고 복사할 수 있습니다. <strong>미분석</strong> 필터에서 행이 사라졌다면 <strong>미연결</strong>로 바꾸세요.</p>
+<details class="photos" id="qtunlinked"><summary>미연결 사유 화면 보기</summary><figure><a class="zoom" href="qtunlinked.png" aria-label="미연결 사유 크게 보기"><img loading="lazy" src="qtunlinked.png" width="875" height="560" alt="합성 등록 행의 미연결 사유와 하단 직전 분석 건수"></a><figcaption>합성 등록 행의 미연결 사유와 하단 직전 분석 건수 · 클릭해서 확대</figcaption></figure></details>
 <p><strong>분석 중에도</strong> 다른 행을 검색하거나 필터를 바꾸고, 완료된 Flow를 열 수 있습니다. TB 탐색과 at_rest 갱신도 가능합니다. 새 분석은 진행 중인 작업을 마치거나 중지한 뒤 시작하세요.</p>
 <p><strong>0 / 1건에서 오래 걸리면</strong> 하단 <strong>성능 상세</strong>를 여세요. 등록명 하나를 처리하는 동안에도 mconf 읽기·전개, 빌드 이력 대조, TB 클래스 조회에 걸린 시간이 갱신됩니다. 완료 후에는 <strong>결과 → 작업 이력</strong>에서 가장 오래 걸린 단계와 초 수를 확인하세요.</p>
 <details class="photos" id="qttiming"><summary>성능 상세 화면 보기</summary><figure><a class="zoom" href="qttiming.png" aria-label="성능 상세 크게 보기"><img loading="lazy" src="qttiming.png" width="775" height="530" alt="합성 TESTCASE 분석 중 성능 상세에서 파일 수와 규칙 수, 단계별 시간을 확인합니다"></a><figcaption>합성 TESTCASE 분석 중 성능 상세에서 파일 수와 규칙 수, 단계별 시간을 확인합니다 · 클릭해서 확대</figcaption></figure></details>
@@ -212,7 +222,7 @@ except (OSError, ValueError, KeyError, TypeError):
 </details>
 <span id="coverage" data-topic="testcase"></span>
 <details id="testcase"><summary>목록으로 여러 건 분석하기</summary>
-<ul><li>분석 현황 DB는 <code>&lt;기존 DB 파일명&gt;.manager/at-rest.sqlite</code>에 자동으로 생성됩니다. 다음 실행에도 기존 TB DB를 여세요. 현황 파일이 없으면 저장된 분석 결과에서 다시 만듭니다.</li><li><strong>미분류</strong>는 표시할 그룹값이 없는 행입니다. DE는 등록 정보나 테스트 이름에서, 블록은 <code>BLK</code> 또는 <code>BLOCK</code> 등 블록 필드에서 읽습니다. PA 여부는 명시된 값이나 등록명의 <code>-PA</code>·<code>-NONPA</code> 옵션으로 구분합니다. PA 표시가 없는 행도 <strong>미분류</strong>에서 찾을 수 있습니다.</li><li>현재 페이지의 행만 선택할 수 있습니다. 검색, 정렬, 필터, 페이지를 바꾸면 선택이 풀립니다. <strong>선택 분석</strong>은 아무것도 고르지 않으면 비활성화됩니다.</li><li>검색 결과와 관계없이 제외 행을 뺀 전체 목록을 처리할 때만 <strong>더보기 → 전체 N건 분석</strong>을 선택하세요. 메뉴에 표시된 총건수를 확인하세요.</li><li>목록 위 <strong>분석 중지 (Esc)</strong>를 누르면 현재 연산이 끝나는 지점에서 중지합니다. 이전에 저장된 분석은 그대로 유지되고 중지한 작업의 미완료 결과는 목록에 반영되지 않습니다. 다시 분석하려면 원하는 행을 골라 <strong>선택 분석</strong>을 누르세요.</li><li>등록명이 여러 개라면 UTF-8 텍스트 파일에 한 줄에 하나씩 공백 없는 등록명을 넣으세요. <code>srun</code>은 뺍니다. CSV나 TSV라면 <code>test_id</code> 열을 사용하세요.</li><li>mconf를 설정하고 <strong>목록 열기</strong>에서 파일을 여세요. 분석 후 <strong>미연결</strong>을 고르면 연결되지 않은 행부터 볼 수 있습니다.</li><li>분석 후 <strong>결과 → 검증 공백 → 지도 갱신</strong>에서 부족한 근거를 골라 그룹을 두 번 누르면 해당 등록 행으로 돌아갑니다.</li></ul>
+<ul><li>분석 현황 DB는 <code>&lt;기존 DB 파일명&gt;.manager/at-rest.sqlite</code>에 자동으로 생성됩니다. 다음 실행에도 기존 TB DB를 여세요. 현황 파일이 없으면 저장된 분석 결과에서 다시 만듭니다.</li><li>DE는 등록명이나 등록 정보에서 읽습니다. <strong>PA</strong>는 원본 DE에 <code>iesnlp</code>가 있는지로 구분합니다. 블록은 등록 블록 → IP → POM 순으로 찾습니다.</li><li>현재 페이지의 행만 선택할 수 있습니다. 검색, 정렬, 필터, 페이지를 바꾸면 선택이 풀립니다. <strong>선택 분석</strong>은 아무것도 고르지 않으면 비활성화됩니다.</li><li>검색 결과와 관계없이 제외 행을 뺀 전체 목록을 처리할 때만 <strong>더보기 → 전체 N건 분석</strong>을 선택하세요. 메뉴에 표시된 총건수를 확인하세요.</li><li>목록 위 <strong>분석 중지 (Esc)</strong>를 누르면 현재 연산이 끝나는 지점에서 중지합니다. 이전에 저장된 분석은 그대로 유지되고 중지한 작업의 미완료 결과는 목록에 반영되지 않습니다. 다시 분석하려면 원하는 행을 골라 <strong>선택 분석</strong>을 누르세요.</li><li>등록명이 여러 개라면 UTF-8 텍스트 파일에 한 줄에 하나씩 공백 없는 등록명을 넣으세요. <code>srun</code>은 뺍니다. CSV나 TSV라면 <code>test_id</code> 열을 사용하세요.</li><li>mconf를 설정하고 <strong>목록 열기</strong>에서 파일을 여세요. 분석 후 <strong>미연결</strong>을 고르면 연결되지 않은 행부터 볼 수 있습니다.</li><li><strong>결과 → 검증 공백 → 검증 공백 보기</strong>는 현재 목록에 저장된 분석 결과를 읽습니다. 같은 Flow와 조건을 묶어 검사·관측 연결이 부족한 항목과 미연결 행을 보여 줍니다. TB 재수집이나 재분석은 실행하지 않습니다. 그룹을 두 번 누르면 해당 Flow 또는 등록 행으로 이동합니다.</li></ul>
 <details class="photos" id="qtselection"><summary>여러 건 선택 화면 보기</summary><figure><a class="zoom" href="qtselection.png" aria-label="여러 건 선택 크게 보기"><img loading="lazy" src="qtselection.png" width="1360" height="925" alt="합성 목록 34,000건에서 이름이 같은 네 행을 찾아 두 행만 선택한 화면"></a><figcaption>합성 목록 34,000건에서 이름이 같은 네 행을 찾아 두 행만 선택한 화면 · 클릭해서 확대</figcaption></figure></details>
 
 </details>
@@ -253,6 +263,8 @@ python -B -m theseus desktop --ui qt</code></pre></div>
 <tr><th scope="row">대상 파일이 너무 적어요</th><td data-label="먼저 해볼 일"><strong>폴더 찾기</strong>에서 TB의 실제 상위 폴더를 다시 고르세요. 하위 심볼릭 링크는 건너뜁니다. 읽기 권한과 인코딩도 확인하세요.</td></tr>
 <tr><th scope="row">클래스는 있고 등록명이 없어요</th><td data-label="먼저 해볼 일"><strong>설정 → TESTCASE / srun</strong>에 등록명 전체를 직접 넣으세요. 클래스 이름만 열면 등록 옵션이 빠질 수 있습니다.</td></tr>
 <tr><th scope="row">mconf 전개 결과에 <code>+UVM_TESTNAME</code>이 없어요</th><td data-label="먼저 해볼 일">아래 명령으로 <code>trace</code>를 확인하세요. 접미사를 벗긴 뒤 테스트 클래스 규칙까지 이어져야 합니다. 이전 버전에서 <code>--test-…</code>가 남았다면 업데이트 후 그 행만 <strong>선택 분석</strong>하세요. TB 재수집은 필요 없습니다.</td></tr>
+<tr><th scope="row"><code>SRUN_…</code> 값이 비었다고 떠요</th><td data-label="먼저 해볼 일"><strong>사유 전체</strong>에서 빠진 변수명과 선언 위치를 보세요. 참조값이 이미 준비돼 있다면 기존 DB에서 해당 행만 <strong>선택 분석</strong>하세요. 셸 환경을 바꿨다면 그 셸에서 Theseus를 다시 실행하세요. TB 재수집이나 <strong>idefines</strong> 변경은 필요 없습니다.</td></tr>
+<tr><th scope="row">mconf 전개 순환이나 한도 초과가 떠요</th><td data-label="먼저 해볼 일">오류에 표시된 파일·행에서 다시 만들어지는 옵션을 확인하세요. 해당 행만 <strong>선택 분석</strong>으로 재시도할 수 있습니다.</td></tr>
 <tr><th scope="row">클래스 이름은 나왔는데 TB에서 찾지 못해요</th><td data-label="먼저 해볼 일"><strong>TB 탐색</strong>에서 <code>UVM_TESTNAME</code>에 나온 클래스와 수집한 빌드를 대조하세요.</td></tr>
 <tr><th scope="row">분석한 조건이 기대와 달라요</th><td data-label="먼저 해볼 일"><strong>실행 조건</strong>의 규칙 파일·행과 실제 실행 스크립트의 인자 순서를 대조하세요. 두 자료에서 처음 달라진 인자를 찾습니다.</td></tr>
 <tr><th scope="row">검사 코드가 안 보여요</th><td data-label="먼저 해볼 일"><strong>실행 조건</strong> 아래의 외부 검사·약화 후보에서 라이브러리, scoreboard, SVA, waiver 관련 파일과 행을 보세요. 실제 인스턴스와 적용 조건을 원본에서 대조합니다.</td></tr></tbody></table>
@@ -260,6 +272,8 @@ python -B -m theseus desktop --ui qt</code></pre></div>
 </details>
 <span id="cli" data-topic="mconf"></span>
 <details id="mconf"><summary>mconf 선택과 인자 확인</summary>
+<p><strong>실행 조건 → 규칙 적재 순서</strong>에서 원본 행과 참조 변수명을 확인하세요. <strong>일반 대입</strong>은 기존 값을 갱신합니다. <strong>기본값 적용</strong>은 해당 행의 <code>unless</code> 조건이 맞거나 한 줄 축약형의 기본값을 썼을 때 보입니다.</p>
+<p>최상위 mconf의 <code>__DATA__</code> 앞에서 <code>$ENV{SRUN_MODE} = &quot;fast&quot;;</code>와 <code>SRUN_MODE = &quot;fast&quot;;</code>를 같은 일반 대입으로 읽습니다. <code>$ENV{NAME}</code>과 <code>$SRUN_…</code>은 그 행까지 적용한 값을 참조합니다. 큰따옴표 안의 치환과 <code>.</code> 문자열 결합도 지원합니다.</p>
 <p>평소 srun 환경을 설정한 Bash에서 실행하고, 입력을 기다리면 등록명을 붙여 넣으세요. 이 명령은 규칙을 읽어 전개 결과를 보여줍니다.</p>
 <div class="snippet"><div><span>터미널</span><button type="button" class="copy" aria-live="polite" hidden>복사</button></div><pre tabindex="0"><code>cd "${WorkSpace:?}/Automation/Theseus-main" &amp;&amp;
 read -r -p 'TESTCASE 한 줄 입력 &gt; ' TC &amp;&amp;
