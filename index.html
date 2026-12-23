@@ -48,7 +48,7 @@
       <div>
         <span class="eyebrow">HPC &nbsp; / &nbsp; VNC &nbsp; / &nbsp; PyQt5<span class="mobile-version"> · 0.49.0rc4.dev1</span></span>
         <h1>기존 DB에서<br>TESTCASE 분석</h1>
-        <p>기존 DB를 열고 <strong>분석 현황 → 블록 또는 담당자 카드 → 행 선택 → 선택 분석</strong>으로 시작하세요. 완료된 행을 두 번 누르면 해당 Flow를 보고 편집할 수 있습니다.
+        <p>수집한 DB를 그대로 열고 <strong>분석 현황</strong>에서 블록·담당자·DE 카드를 고르세요. 한 행을 선택해 <strong>선택 분석 1건</strong>을 누르고, 완료된 행을 두 번 누르면 Flow가 열립니다.
 </p>
         <div class="routes">
           <a class="primary" href="#at-rest">at_rest 불러오기 <span aria-hidden="true">→</span></a>
@@ -62,7 +62,7 @@
     </div>
     <div class="shortcuts">
       <a href="#launch">기존 DB 열기 <span>↗</span></a>
-      <a href="#pom">POM 담당자 연결 <span>↗</span></a>
+      <a href="#pom">POM 자동 분류 <span>↗</span></a>
       <a href="#analyze">한 건 분석 <span>↗</span></a>
       <a href="#terminal">처음 수집하기 <span>↗</span></a>
     </div>
@@ -79,15 +79,24 @@ python -B -m theseus desktop --ui qt</code></pre></div>
 <p><strong>분석 현황</strong> 왼쪽 위에서 프로젝트와 EVT를 확인하세요. <strong>블록별</strong>, <strong>담당자별</strong>, <strong>DE별</strong>에서 카드를 누르면 해당 TESTCASE만 열립니다. 전체를 보려면 <strong>TESTCASE → 초기화</strong>를 누르세요. 수집한 TB가 있는 DB는 저장된 목록을 먼저 열고, 해당 목록이 없으면 준비된 셸에서 자동으로 조회합니다.</p>
 <table><thead><tr><th scope="col">지금 화면</th><th scope="col">할 일</th></tr></thead><tbody>
 <tr><th scope="row">목록이 비었거나 대상이 다름</th><td data-label="할 일"><strong>설정 → 조회 대상</strong>에서 프로젝트와 EVT를 입력하고 <strong>불러오기</strong>를 누릅니다. 셸의 <code>PROJECT_NAME</code>과 <code>HDL_REVISION</code>에서 기본값을 가져옵니다. <code>EVT2_RC1</code>이면 EVT 칸에 <code>EVT2</code>를 씁니다.</td></tr>
-<tr><th scope="row">등록 목록을 새로 받아야 함</th><td data-label="할 일"><strong>at_rest 갱신</strong>을 누릅니다. TB 파일이 바뀌지 않았다면 재수집할 필요가 없습니다.</td></tr>
+<tr><th scope="row">등록 목록을 새로 받아야 함</th><td data-label="할 일"><strong>at_rest 갱신</strong>을 누릅니다. TESTCASE와 POM을 함께 갱신합니다. TB 파일이 그대로면 재수집할 필요가 없습니다.</td></tr>
 <tr><th scope="row">TB 클래스나 Sequence가 보임</th><td data-label="할 일"><strong>at_rest 보기</strong>로 돌아가세요. 처음이면 <strong>at_rest 조회</strong>를 누릅니다.</td></tr>
 <tr><th scope="row">at_rest 실행이 안 됨</th><td data-label="할 일">평소 at_rest를 쓰는 셸에서 GUI를 다시 여세요. 저장한 meta 응답 JSON이 있으면 <strong>목록 열기</strong>에서 선택할 수 있습니다.</td></tr></tbody></table>
 <p><strong>Flow 분석률</strong>은 분석 대상 중 Flow를 열 수 있는 행의 비율입니다. 같은 이름도 등록 행별로 셉니다. <strong>미분석</strong>은 아직 처리하지 않은 행, <strong>미연결</strong>은 분석을 시도했지만 Flow를 찾지 못한 행입니다. 상단의 <strong>분석 완료</strong>, <strong>미분석</strong>, <strong>미연결</strong> 숫자를 누르면 해당 행만 열립니다. 검사 PASS 여부는 실행 결과에서 확인하세요.</p>
 <details class="photos" id="qtatrest"><summary>분석 현황 화면 보기</summary><figure><a class="zoom" href="qtatrest.png" aria-label="분석 현황 크게 보기"><img loading="lazy" src="qtatrest.png" width="1280" height="890" alt="합성 등록 행의 블록별 분석률과 완료 건수"></a><figcaption>합성 등록 행의 블록별 분석률과 완료 건수 · 클릭해서 확대</figcaption></figure></details>
-<h4 id="pom">POM 담당자 연결</h4>
-<ol><li><strong>분석 현황 → 담당자 연결 → POM 조회</strong>를 누르세요. 현재 목록의 프로젝트와 EVT를 사용합니다.</li><li>블록 수와 담당자 수를 보고 <strong>적용</strong>하세요. 등록 블록이 비어 있는 행은 TESTCASE 담당자와 POM의 <code>vwp_id</code>를 대조합니다. 같은 DB의 프로젝트와 EVT별로 연결을 기억합니다.</li><li><strong>블록별</strong>에서 카드를 누르세요. 후보가 여러 개면 <strong>분류 필요</strong>에 모입니다. TESTCASE 목록의 블록 칸에 마우스를 올리면 후보를 볼 수 있습니다.</li></ol>
-<details class="photos" id="qtpom"><summary>담당자 연결 화면 보기</summary><figure><a class="zoom" href="qtpom.png" aria-label="담당자 연결 크게 보기"><img loading="lazy" src="qtpom.png" width="510" height="232" alt="현재 프로젝트에서 POM 담당자를 조회한 화면"></a><figcaption>현재 프로젝트에서 POM 담당자를 조회한 화면 · 클릭해서 확대</figcaption></figure></details>
-<p><strong>POM 조회</strong>가 보이지 않으면 프로젝트와 EVT를 지정해 at_rest 목록을 열거나 <strong>표 열기</strong>에서 CSV, TSV 또는 JSON 담당표를 고르세요. 열 이름이 다르거나 DE로 구분할 때만 <strong>열 설정</strong>을 펼치세요. 담당자가 바뀌면 <strong>POM 조회 → 적용</strong>을 다시 누릅니다. TB 재수집은 필요 없습니다.</p>
+<h4 id="de">DE 묶음과 개별 탭</h4>
+<p><strong>DE별</strong>에서 <code>AAA</code>와 <code>AAA_iesnlp</code>가 함께 있으면 <strong>AAA</strong> 카드 하나에 합계가 나옵니다. 카드를 누르면 <strong>AAA 전체</strong>가 열립니다. 표 위에서 <strong>AAA</strong> 또는 <strong>AAA_iesnlp</strong>를 눌러 한쪽만 보세요. 분석할 때는 각 행의 원래 DE를 사용합니다.</p>
+<details class="photos" id="qtde"><summary>DE별 탭 화면 보기</summary><figure><a class="zoom" href="qtde.png" aria-label="DE별 탭 크게 보기"><img loading="lazy" src="qtde.png" width="890" height="570" alt="합성 목록에서 AAA 전체는 3건이고 NONPA 필터를 적용한 표에는 2건이 보입니다"></a><figcaption>합성 목록에서 AAA 전체는 3건이고 NONPA 필터를 적용한 표에는 2건이 보입니다 · 클릭해서 확대</figcaption></figure></details>
+<h4 id="pom">POM 자동 분류</h4>
+<p><strong>at_rest 조회</strong>나 <strong>at_rest 갱신</strong>을 누르면 같은 프로젝트와 EVT의 POM도 함께 읽습니다. <strong>분석 현황 → 블록별</strong>에서 카드를 누르세요. 따로 열을 고를 필요가 없습니다.</p>
+<table><thead><tr><th scope="col">등록 행에 있는 정보</th><th scope="col">블록을 정하는 방법</th></tr></thead><tbody>
+<tr><th scope="row"><code>BLK</code>, <code>BLOCK</code> 등 등록 블록</th><td data-label="블록을 정하는 방법">등록한 블록을 그대로 씁니다.</td></tr>
+<tr><th scope="row">등록 블록이 비어 있고 <code>IP</code>가 있음</th><td data-label="블록을 정하는 방법">IP 이름으로 묶습니다.</td></tr>
+<tr><th scope="row">둘 다 비어 있음</th><td data-label="블록을 정하는 방법">POM의 담당자와 연결합니다. 후보가 여러 개이거나 연결되지 않으면 <strong>분류 필요</strong>에서 블록 칸에 마우스를 올려 근거를 보세요.</td></tr></tbody></table>
+<p><strong>기존 DB</strong>는 같은 프로젝트·EVT의 HPC 셸에서 다시 열면 TB 재수집 없이 분류됩니다. 블록이 하나도 없을 때는 <strong>DE별</strong>에서 바로 시작하세요.</p>
+<p><strong>POM 계정 조회</strong> 중에도 목록을 사용할 수 있습니다. 중단하려면 <strong>POM 중지</strong>를 누르세요. 등록 행에 일치하는 <code>VWP_ID</code>가 있으면 바로 연결합니다. 이메일이 필요하면 Theseus가 <code>hi</code>로 조회해 등록 행의 <code>EMAIL</code>과 전체 주소, <code>@</code> 앞의 ID 순서로 비교합니다. 담당자 이름은 유지하고 성공한 연결은 재사용합니다.</p>
+<p><strong>POM 설정</strong>은 수동 설정을 바꿀 때만 여세요. 예전에 직접 고른 블록 열은 <strong>열 설정 → 블록 → 자동</strong>으로 돌릴 수 있습니다. 직접 저장한 담당표를 자동 연결로 바꾸거나 이메일을 새로 받으려면 <strong>POM 조회 → 적용</strong>을 누르세요.</p>
+<details class="photos" id="qtpom"><summary>POM 설정 화면 보기</summary><figure><a class="zoom" href="qtpom.png" aria-label="POM 설정 크게 보기"><img loading="lazy" src="qtpom.png" width="510" height="232" alt="다른 담당표를 쓰거나 POM만 다시 조회할 때 여는 화면"></a><figcaption>다른 담당표를 쓰거나 POM만 다시 조회할 때 여는 화면 · 클릭해서 확대</figcaption></figure></details>
 <p><strong>제외 N건</strong>을 누르면 원본 행과 제외 이유가 보입니다. <code>test</code>, <code>retest</code>, <code>save_test</code> 등록명에서 DE와 테스트를 구분합니다. 클래스 이름을 직접 등록한 경우 명시적인 DE 열이 필요합니다. <code>TBD</code>, <code>test-WAIVED</code>, DE가 서로 다른 행은 분석률과 전체 분석에서 제외합니다. 원본 응답과 기존 분석은 DB에 남습니다.</p>
 <div class="next"><a href="#analyze">TESTCASE 한 건 분석 →</a><a href="#testcase">여러 건 선택과 분석 중지 →</a></div>
 </div>
@@ -106,6 +115,9 @@ python -B -m theseus desktop --ui qt</code></pre></div>
 </div>
 <div class="step" id="analyze"><h3><span>4</span>TESTCASE 한 건 분석</h3>
 <ol><li><strong>TESTCASE</strong>에서 등록명의 일부를 검색하고 <strong>DE · PA · 블록 · 담당자</strong> 필터를 조합하세요. 필터를 펼치면 각 그룹의 완료 건수와 전체 건수, 비율이 나옵니다. <strong>모든 상태 → 미분석</strong>으로 남은 건만 볼 수 있습니다.</li><li>같은 이름이면 <strong>RTID</strong>와 마우스를 올렸을 때 나오는 원래 행 번호를 확인합니다. 한 행을 고르고 <strong>선택 분석 1건</strong>을 누르세요. 필터 결과의 분석률은 표 바로 위에서, 전체 분석 대상의 분석률은 화면 상단에서 확인합니다.</li><li><strong>분석 완료</strong> 행을 두 번 누르거나 <strong>Flow 열기</strong>를 누르세요. <strong>실행 조건</strong>에서 <code>UVM_TESTNAME</code>, 진입 Phase, define, plusarg를 확인합니다. <strong>TESTCASE</strong>로 돌아가면 기존 선택과 탭이 유지됩니다.</li></ol>
+<p><strong>분석 중에도</strong> 다른 행을 검색하거나 필터를 바꾸고, 완료된 Flow를 열 수 있습니다. TB 탐색과 at_rest 갱신도 가능합니다. 새 분석은 진행 중인 작업을 마치거나 중지한 뒤 시작하세요.</p>
+<p><strong>0 / 1건에서 오래 걸리면</strong> 하단 <strong>성능 상세</strong>를 여세요. 등록명 하나를 처리하는 동안에도 mconf 읽기·전개, 빌드 이력 대조, TB 클래스 조회에 걸린 시간이 갱신됩니다. 완료 후에는 <strong>결과 → 작업 이력</strong>에서 가장 오래 걸린 단계와 초 수를 확인하세요.</p>
+<details class="photos" id="qttiming"><summary>성능 상세 화면 보기</summary><figure><a class="zoom" href="qttiming.png" aria-label="성능 상세 크게 보기"><img loading="lazy" src="qttiming.png" width="775" height="530" alt="합성 TESTCASE 분석 중 성능 상세에서 파일 수와 규칙 수, 단계별 시간을 확인합니다"></a><figcaption>합성 TESTCASE 분석 중 성능 상세에서 파일 수와 규칙 수, 단계별 시간을 확인합니다 · 클릭해서 확대</figcaption></figure></details>
 <p><strong>다시 분석하려면</strong> 해당 행을 고르고 <strong>선택 분석 1건</strong>을 누르세요. 설정의 경로나 초기 기호를 바꾸면 별도 목록에 결과가 저장됩니다. 완료 행을 두 번 누르는 동작은 저장된 결과만 엽니다.</p>
 <p><strong>여러 건은</strong> 같은 페이지에서 <code>Ctrl</code>을 누르고 개별 행을 클릭하거나 <code>Shift</code>로 범위를 선택한 뒤 <strong>선택 분석</strong>을 누르세요. 버튼에 선택한 건수가 표시됩니다. <strong>분석 중지</strong> 또는 <code>Esc</code>로 멈출 수 있습니다.</p>
 <p><strong>목록에 없는 테스트</strong>는 <strong>설정 → TESTCASE / srun</strong>에 옵션을 포함한 전체 등록명이나 srun 한 줄을 그대로 넣고 <strong>Flow 분석</strong>을 누르세요. 실제 srun은 실행하지 않습니다.</p>
