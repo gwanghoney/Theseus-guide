@@ -50,11 +50,15 @@ function locate() {
     side.scrollTop = active.offsetTop - side.clientHeight / 2;
   }
 }
-window.addEventListener("scroll", () => {
+function scheduleLocate() {
   if (!pending) { pending = true; requestAnimationFrame(locate); }
-}, {passive: true});
+}
+window.addEventListener("scroll", scheduleLocate, {passive: true});
 window.addEventListener("resize", locate);
-document.addEventListener("toggle", locate, true);
+document.addEventListener("toggle", scheduleLocate, true);
+// Opening a deep-linked screenshot can move the bottom of the page without scrolling.
+if (window.ResizeObserver) new ResizeObserver(scheduleLocate).observe(one("main"));
+else document.addEventListener("load", scheduleLocate, true);
 locate();
 
 all(".copy, #quick-copy").forEach(button => {
